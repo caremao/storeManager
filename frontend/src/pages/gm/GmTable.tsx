@@ -1,6 +1,7 @@
 import { Printer } from 'lucide-react'
 import { useInventories } from '../../api/hooks'
 import type { Inventory } from '../../api/types'
+import { CopyUrlButton } from '../../components/ui/CopyUrlButton'
 import { EmptyState, Spinner } from '../../components/ui/Feedback'
 import { QrImage } from '../../components/ui/QrImage'
 import { secondaryButton, smallButton } from '../../components/ui/styles'
@@ -11,6 +12,7 @@ function QrCard({ url, title, subtitle }: { url: string | null; title: string; s
       {url && <QrImage value={url} size={240} alt={`QR de ${title}`} />}
       <p className="text-xl font-semibold text-gray-100">{title}</p>
       {subtitle && <p className="text-gray-400 -mt-2">{subtitle}</p>}
+      {url && <div className="no-print"><CopyUrlButton url={url} /></div>}
     </div>
   )
 }

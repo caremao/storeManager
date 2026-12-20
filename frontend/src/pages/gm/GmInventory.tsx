@@ -18,6 +18,7 @@ import { PurseWidget } from '../../components/currency/PurseWidget'
 import { HistoryPanel } from '../../components/history/HistoryPanel'
 import { CsvImport } from '../../components/items/CsvImport'
 import { ItemsManager } from '../../components/items/ItemsManager'
+import { CopyUrlButton } from '../../components/ui/CopyUrlButton'
 import { Spinner } from '../../components/ui/Feedback'
 import { QrImage } from '../../components/ui/QrImage'
 import { card, dangerButton, secondaryButton, smallButton, successButton } from '../../components/ui/styles'
@@ -158,10 +159,13 @@ function CharacterQr({ character }: { character: Inventory }) {
   return (
     <div className={`${card} p-4 flex flex-col items-center gap-3`}>
       <QrImage value={character.joinUrl} size={180} alt={`QR de ${character.name}`} />
-      <button type="button" onClick={handleRegenerate} disabled={regenerate.isPending}
-        className={`${secondaryButton} ${smallButton}`}>
-        <RefreshCw className="w-4 h-4" /> Nuevo QR
-      </button>
+      <div className="grid grid-cols-2 gap-2">
+        <CopyUrlButton url={character.joinUrl} />
+        <button type="button" onClick={handleRegenerate} disabled={regenerate.isPending}
+          className={`${secondaryButton} ${smallButton}`}>
+          <RefreshCw className="w-4 h-4" /> Nuevo QR
+        </button>
+      </div>
     </div>
   )
 }
@@ -178,12 +182,13 @@ function StorefrontQr({ shop }: { shop: Inventory }) {
       <p className="text-sm text-gray-400">Vitrina</p>
       <QrImage value={shop.storefrontUrl} size={180} alt={`QR de la vitrina de ${shop.name}`} />
       {!shop.visibleToPlayers && <p className="text-xs text-yellow-300 max-w-[180px] text-center">Cerrada: el QR no muestra nada</p>}
-      <div className="flex gap-2">
+      <div className="grid grid-cols-2 gap-2">
         <a href={shop.storefrontUrl} target="_blank" rel="noreferrer" className={`${secondaryButton} ${smallButton}`}>
           <ExternalLink className="w-4 h-4" /> Abrir
         </a>
+        <CopyUrlButton url={shop.storefrontUrl} />
         <button type="button" onClick={handleRegenerate} disabled={regenerate.isPending}
-          className={`${secondaryButton} ${smallButton}`}>
+          className={`${secondaryButton} ${smallButton} col-span-2`}>
           <RefreshCw className="w-4 h-4" /> Nuevo QR
         </button>
       </div>

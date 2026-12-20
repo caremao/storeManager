@@ -13,7 +13,20 @@
 }
 
 @media print {
+  @page {
+    margin: 12mm;
+  }
+
   .no-print {
     display: none !important;
+  }
+
+  /* Lo que envuelve a una .print-sheet no aporta nada en papel: ni fondo oscuro, ni márgenes, ni ancho máximo. */
+  :has(.print-sheet) {
+    max-width: none;
+    min-height: 0;
+    padding: 0;
+    background: white;
+    color: black;
   }
 }

@@ -6,7 +6,8 @@ export function QrImage({ value, size = 220, alt }: { value: string; size?: numb
 
   useEffect(() => {
     let cancelled = false
-    QRCode.toDataURL(value, { width: size, margin: 1, errorCorrectionLevel: 'M' }).then((src) => {
+    // Al triple de su tamaño en pantalla, para que impreso salga nítido.
+    QRCode.toDataURL(value, { width: size * 3, margin: 1, errorCorrectionLevel: 'M' }).then((src) => {
       if (!cancelled) setRendered({ value, src })
     })
     return () => {

@@ -1,9 +1,13 @@
 import axios, { AxiosError } from 'axios'
+import { basePath } from '../lib/basePath'
 
-// Rutas relativas: en dev las reenvía Vite y en producción la SPA y la API comparten origen.
+/** Ruta bajo la que está la app: vacía en la raíz, o p. ej. `/tienda`. */
+export const BASE_PATH = basePath(document.baseURI)
+
+// Mismo origen: en dev las reenvía Vite y en producción la SPA y la API comparten origen.
 // La sesión viaja en una cookie HttpOnly, así que aquí no hay credenciales.
 export const api = axios.create({
-  baseURL: '',
+  baseURL: BASE_PATH,
   withCredentials: true,
   headers: { 'Content-Type': 'application/json' },
 })

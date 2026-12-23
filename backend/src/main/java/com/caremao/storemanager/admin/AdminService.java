@@ -36,6 +36,7 @@ import com.caremao.storemanager.events.SessionsClosed;
 import com.caremao.storemanager.inventory.Inventory;
 import com.caremao.storemanager.inventory.InventoryRepository;
 import com.caremao.storemanager.trade.TradeStatus;
+import com.caremao.storemanager.web.BasePath;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
@@ -120,7 +121,7 @@ public class AdminService {
                 .httpOnly(true)
                 .secure(props.cookieSecure())
                 .sameSite("Strict")
-                .path(COOKIE_PATH);
+                .path(BasePath.current() + COOKIE_PATH);
     }
 
     @Transactional(readOnly = true)

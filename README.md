@@ -244,6 +244,17 @@ eso, para jugar desde cualquier red, se publica con Funnel en el puerto 8443 (el
 cambiarla los QR de la pantalla "Mesa" se actualizan solos. Los teléfonos que ya entraron conservan su
 sesión, pero en el otro host.
 
+### Bajo una ruta (catálogo de rol)
+
+La misma instancia puede atender en la raíz (LAN) y bajo una ruta, p. ej. `/tienda/` detrás de
+`caremao/catalogoRol`. El proxy tiene que quitar la ruta del pedido y mandarla en
+`X-Forwarded-Prefix: /tienda`. Con esa cabecera:
+
+- el `index.html` sale con `<base href="/tienda/">`, y de ahí salen las rutas de la SPA, la API y los eventos;
+- las cookies se limitan a `/tienda/`, y al entrar o salir se borra la que quedara en la raíz del mismo host.
+
+Los QR salen de `APP_PUBLIC_BASE_URL`, que en ese caso termina en `/tienda`. Sin la cabecera nada cambia.
+
 ### Portal admin
 
 En `/opt/stacks/storemanager/.env`, `ADMIN_KEY=<algo largo>` (16 caracteres o más, distinta de

@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BASE_PATH } from './api/client'
 import { AppLayout } from './components/layout/AppLayout'
 import { RequireRole } from './components/layout/RequireRole'
 import { Home } from './pages/Home'
@@ -15,7 +16,7 @@ import { ShopList } from './pages/player/ShopList'
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={BASE_PATH || '/'}>
       <Routes>
         <Route element={<AppLayout />}>
           <Route path="/" element={<Home />} />

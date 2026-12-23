@@ -46,7 +46,7 @@ public class CampaignController {
     public ResponseEntity<MeResponse> create(@Valid @RequestBody CreateCampaignRequest body) {
         Login login = auth.startGmSession(campaigns.create(body));
         return ResponseEntity.status(HttpStatus.CREATED)
-                .header(HttpHeaders.SET_COOKIE, auth.sessionCookie(login).toString())
+                .header(HttpHeaders.SET_COOKIE, auth.sessionCookies(login))
                 .body(login.me());
     }
 

@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { BASE_PATH } from './client'
 import { invalidateInventory } from './hooks'
 
 interface ChangeEvent {
@@ -26,7 +27,7 @@ export function useCampaignEvents(campaignId: string | null) {
     let connectedBefore = false
 
     const connect = () => {
-      source = new EventSource('/api/events')
+      source = new EventSource(`${BASE_PATH}/api/events`)
       source.addEventListener('ready', () => {
         // Al reconectar pudimos perdernos avisos: se refresca todo.
         if (connectedBefore) qc.invalidateQueries()

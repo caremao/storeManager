@@ -19,6 +19,7 @@ import com.caremao.storemanager.campaign.CampaignDtos.CampaignDto;
 import com.caremao.storemanager.campaign.CampaignRepository;
 import com.caremao.storemanager.common.ApiException;
 import com.caremao.storemanager.config.AppProperties;
+import com.caremao.storemanager.web.BasePath;
 import com.caremao.storemanager.inventory.Inventory;
 import com.caremao.storemanager.inventory.InventoryRepository;
 
@@ -100,20 +101,36 @@ public class AuthService {
         sessions.deleteById(actor.sessionId());
     }
 
-    public ResponseCookie sessionCookie(Login login) {
-        return baseCookie(login.token()).maxAge(login.ttl()).build();
+    /** Cabeceras {@code Set-Cookie} que abren la sesión en este navegador. */
+    public String[] sessionCookies(Login login) {
+        return withoutRootCookie(baseCookie(login.token(), BasePath.current()).maxAge(login.ttl()).build());
     }
 
-    public ResponseCookie clearedCookie() {
-        return baseCookie("").maxAge(0).build();
+    /** Cabeceras {@code Set-Cookie} que la cierran. */
+    public String[] clearedCookies() {
+        return withoutRootCookie(clearedCookie(BasePath.current()));
     }
 
-    private ResponseCookie.ResponseCookieBuilder baseCookie(String value) {
+    /**
+     * Bajo un prefijo puede quedar además la cookie de cuando la app estaba en la raíz del mismo host.
+     * Se borra también; si no, al salir volvería a valer esa sesión vieja.
+     */
+    private String[] withoutRootCookie(ResponseCookie cookie) {
+        return BasePath.current().isEmpty()
+                ? new String[] { cookie.toString() }
+                : new String[] { cookie.toString(), clearedCookie("").toString() };
+    }
+
+    private ResponseCookie clearedCookie(String basePath) {
+        return baseCookie("", basePath).maxAge(0).build();
+    }
+
+    private ResponseCookie.ResponseCookieBuilder baseCookie(String value, String basePath) {
         return ResponseCookie.from(SessionFilter.COOKIE, value)
                 .httpOnly(true)
                 .secure(props.cookieSecure())
                 .sameSite("Lax")
-                .path("/");
+                .path(basePath + "/");
     }
 
     private String createSession(UUID campaignId, Role role, UUID characterId, Duration ttl) {

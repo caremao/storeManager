@@ -46,12 +46,12 @@ public class AuthController {
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(Actor actor) {
         auth.logout(actor);
-        return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, auth.clearedCookie().toString()).build();
+        return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, auth.clearedCookies()).build();
     }
 
     ResponseEntity<MeResponse> withSession(Login login) {
         return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, auth.sessionCookie(login).toString())
+                .header(HttpHeaders.SET_COOKIE, auth.sessionCookies(login))
                 .body(login.me());
     }
 }

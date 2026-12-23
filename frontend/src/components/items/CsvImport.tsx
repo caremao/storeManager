@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Download, FileUp } from 'lucide-react'
-import { errorMessage } from '../../api/client'
+import { BASE_PATH, errorMessage } from '../../api/client'
 import { useImportItems } from '../../api/hooks'
 import type { CsvPosition, ImportResult } from '../../api/types'
 import { readCsv } from '../../lib/csv'
@@ -90,7 +90,7 @@ export function CsvImport({ inventoryId }: { inventoryId: string }) {
 
   return (
     <div className="flex flex-wrap gap-2">
-      <a href={`/api/inventories/${inventoryId}/items/template.csv`} download
+      <a href={`${BASE_PATH}/api/inventories/${inventoryId}/items/template.csv`} download
         className={`${secondaryButton} ${smallButton}`}>
         <Download className="w-4 h-4" /> Descargar plantilla
       </a>

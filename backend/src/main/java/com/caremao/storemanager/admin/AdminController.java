@@ -65,7 +65,7 @@ public class AdminController {
     public ResponseEntity<MeResponse> enterAsGm(Admin current, @PathVariable UUID id, HttpServletRequest request) {
         Actor actor = (Actor) request.getAttribute(Actor.REQUEST_ATTRIBUTE);
         Login login = admin.enterAsGm(id, actor);
-        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, auth.sessionCookie(login).toString()).body(login.me());
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, auth.sessionCookies(login)).body(login.me());
     }
 
     @PutMapping("/campaigns/{id}/passphrase")

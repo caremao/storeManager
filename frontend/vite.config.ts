@@ -8,6 +8,8 @@ export default defineConfig(({ mode }) => {
   const apiUrl = env.VITE_API_URL || 'http://localhost:8080'
 
   return {
+    // Relativo a <base>: la misma compilación sirve en la raíz y bajo una ruta.
+    base: './',
     plugins: [react(), tailwindcss()],
     server: {
       port: parseInt(env.VITE_PORT || '5173', 10),

@@ -12,6 +12,7 @@ import { totalWeight } from '../../components/items/utils'
 import { TradeList } from '../../components/trades/TradeList'
 import { Spinner } from '../../components/ui/Feedback'
 import { card, primaryButton } from '../../components/ui/styles'
+import { lang, t } from '../../i18n'
 
 /** Lo que ve el jugador al escanear su QR: su bolsa, su inventario y sus pedidos. */
 export function PlayerHome() {
@@ -39,12 +40,12 @@ function CharacterSheet({ character }: { character: Inventory }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold text-gray-100">{character.name}</h1>
         <Link to="/pj/tiendas" className={primaryButton}>
-          <Store className="w-5 h-5" /> Ir a las tiendas
+          <Store className="w-5 h-5" /> {t('Ir a las tiendas')}
         </Link>
       </div>
 
       <PurseWidget
-        title="Tu bolsa"
+        title={t('Tu bolsa')}
         purse={character.purse}
         onAdd={canAddCoins ? () => setCoins('add') : undefined}
         onSpend={() => setCoins('spend')}
@@ -53,34 +54,34 @@ function CharacterSheet({ character }: { character: Inventory }) {
 
       {countered.length > 0 && (
         <section className={`${card} p-4 sm:p-6 border-indigo-500`}>
-          <h2 className="text-xl font-semibold text-indigo-200 mb-4">El GM te hizo una contraoferta</h2>
+          <h2 className="text-xl font-semibold text-indigo-200 mb-4">{t('El GM te hizo una contraoferta')}</h2>
           <TradeList trades={countered} mode="player" />
         </section>
       )}
 
       {pending.length > 0 && (
         <section className={`${card} p-4 sm:p-6`}>
-          <h2 className="text-xl font-semibold text-gray-100 mb-4">Esperando al GM</h2>
+          <h2 className="text-xl font-semibold text-gray-100 mb-4">{t('Esperando al GM')}</h2>
           <TradeList trades={pending} mode="player" />
         </section>
       )}
 
       <ItemsManager
         inventory={character}
-        title="Tu inventario"
+        title={t('Tu inventario')}
         editable
-        emptyText="Tu mochila está vacía"
-        headerExtra={<span className="text-sm text-gray-400">Peso total: {totalWeight(items).toLocaleString('es')} lb</span>}
+        emptyText={t('Tu mochila está vacía')}
+        headerExtra={<span className="text-sm text-gray-400">{t('Peso total: {weight} lb', { weight: totalWeight(items).toLocaleString(lang()) })}</span>}
       />
 
       {recent.length > 0 && (
         <section className={`${card} p-4 sm:p-6`}>
-          <h2 className="text-xl font-semibold text-gray-100 mb-4">Últimas compras y ventas</h2>
+          <h2 className="text-xl font-semibold text-gray-100 mb-4">{t('Últimas compras y ventas')}</h2>
           <TradeList trades={recent} mode="player" />
         </section>
       )}
 
-      <HistoryPanel inventoryId={character.id} title="Tu historial" />
+      <HistoryPanel inventoryId={character.id} title={t('Tu historial')} />
 
       {coins && <CurrencyModal mode={coins} onSubmit={(c) => currency.mutateAsync(c)} onClose={() => setCoins(null)} />}
       {converting && character.purse && (

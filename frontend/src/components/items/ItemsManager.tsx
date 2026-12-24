@@ -11,6 +11,7 @@ import { ItemsList } from './ItemsList'
 import { categoriesOf } from './filter'
 import { toInput } from './utils'
 import { characterValues } from './value'
+import { t } from '../../i18n'
 
 interface ItemsManagerProps {
   inventory: Inventory
@@ -46,7 +47,7 @@ export function ItemsManager({
   const [form, setForm] = useState<{ item?: Item } | null>(null)
   const role = me?.role === 'GM' ? 'gm' : 'player'
   const forShop = inventory.kind === 'SHOP'
-  const notesLabel = forShop ? 'Notas del GM (los jugadores no las ven)' : 'Notas'
+  const notesLabel = forShop ? t('Notas del GM (los jugadores no las ven)') : t('Notas')
   // El seleccionado se toma de la lista fresca, así el detalle se actualiza con SSE.
   const selected = items.find((i) => i.id === selectedId) ?? null
 
@@ -55,7 +56,7 @@ export function ItemsManager({
       {role === 'gm' && !forShop && !item.valueRevealed && (
         <button type="button" disabled={reveal.isPending} onClick={() => reveal.mutate(item.id)}
           className={`${secondaryButton} w-full`}>
-          <Eye className="w-4 h-4" /> Revelar valor
+          <Eye className="w-4 h-4" /> {t('Revelar valor')}
         </button>
       )}
       {role === 'gm' && forShop && (
@@ -63,8 +64,8 @@ export function ItemsManager({
           onClick={() => toggleHidden.mutate({ id: item.id, input: { ...toInput(item), hidden: !item.hidden } })}
           className={`${secondaryButton} w-full`}>
           {item.hidden
-            ? <><Eye className="w-4 h-4" /> Mostrar a los jugadores</>
-            : <><EyeOff className="w-4 h-4" /> Ocultar a los jugadores</>}
+            ? <><Eye className="w-4 h-4" /> {t('Mostrar a los jugadores')}</>
+            : <><EyeOff className="w-4 h-4" /> {t('Ocultar a los jugadores')}</>}
         </button>
       )}
       {detailActions?.(item, close)}
@@ -77,7 +78,7 @@ export function ItemsManager({
         <h2 className="text-xl font-semibold text-gray-100">{title}</h2>
         {headerExtra}
       </div>
-      {error && <ErrorBox>No se pudieron cargar los items.</ErrorBox>}
+      {error && <ErrorBox>{t('No se pudieron cargar los items.')}</ErrorBox>}
       {(reveal.error ?? toggleHidden.error) && (
         <div className="mb-3"><ErrorBox>{errorMessage(reveal.error ?? toggleHidden.error)}</ErrorBox></div>
       )}

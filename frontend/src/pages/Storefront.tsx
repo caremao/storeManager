@@ -13,6 +13,7 @@ import { EmptyState, ErrorBox, Spinner } from '../components/ui/Feedback'
 import { Modal } from '../components/ui/Modal'
 import { Money } from '../components/ui/Money'
 import { card } from '../components/ui/styles'
+import { t } from '../i18n'
 
 /** La vitrina solo trae lo que se vende: nada oculto ni de valor desconocido. */
 const toCard = (item: StorefrontItem): CardItem => ({
@@ -33,10 +34,10 @@ export function Storefront() {
   const { data: shop, isLoading, error } = useStorefront(token)
   const [detail, setDetail] = useState<StorefrontItem | null>(null)
 
-  if (!token) return <EmptyState title="Este link no trae el código de la tienda" />
-  if (isLoading) return <Spinner label="Abriendo la vitrina…" />
+  if (!token) return <EmptyState title={t('Este link no trae el código de la tienda')} />
+  if (isLoading) return <Spinner label={t('Abriendo la vitrina…')} />
   if (isStatus(error, 404)) {
-    return <EmptyState title="Esta tienda está cerrada">O el QR ya no sirve: pídele el nuevo al GM.</EmptyState>
+    return <EmptyState title={t('Esta tienda está cerrada')}>{t('O el QR ya no sirve: pídele el nuevo al GM.')}</EmptyState>
   }
   if (!shop) return <ErrorBox>{errorMessage(error)}</ErrorBox>
   if (shop.shopId) return <Navigate to={`/pj/tiendas/${shop.shopId}`} replace />
@@ -45,19 +46,19 @@ export function Storefront() {
     <div className="space-y-6">
       <section className={`${card} p-4 sm:p-6`}>
         <p className="flex items-center gap-1 text-sm uppercase tracking-wider text-gray-400">
-          <Store className="w-4 h-4" /> Vitrina
+          <Store className="w-4 h-4" /> {t('Vitrina')}
         </p>
         <h1 className="text-3xl font-bold text-gray-100">{shop.name}</h1>
         {shop.description && <p className="mt-2 text-gray-300 whitespace-pre-wrap">{shop.description}</p>}
         <p className="mt-4 text-sm text-gray-400">
           {me?.role === 'GM'
-            ? 'Así la ve quien no tiene sesión. Los jugadores de la campaña van directo al mostrador.'
-            : 'Para comprar o vender, escanea el QR de tu personaje y vuelve a abrir esta vitrina.'}
+            ? t('Así la ve quien no tiene sesión. Los jugadores de la campaña van directo al mostrador.')
+            : t('Para comprar o vender, escanea el QR de tu personaje y vuelve a abrir esta vitrina.')}
         </p>
       </section>
 
       {shop.items.length === 0 ? (
-        <EmptyState title="No hay nada a la vista" />
+        <EmptyState title={t('No hay nada a la vista')} />
       ) : (
         <Showcase items={shop.items} onItemClick={setDetail} />
       )}
@@ -73,7 +74,7 @@ function Showcase({ items, onItemClick }: { items: StorefrontItem[]; onItemClick
     <section className="space-y-4">
       <ItemFilters filter={filter} />
       {filter.visible.length === 0 ? (
-        <NothingHere filtered={filter.filtered} emptyText="No hay nada a la vista" onClear={filter.clear} />
+        <NothingHere filtered={filter.filtered} emptyText={t('No hay nada a la vista')} onClear={filter.clear} />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filter.visible.map((item) => (
@@ -91,33 +92,33 @@ function StorefrontDetail({ item, onClose }: { item: StorefrontItem; onClose: ()
     <Modal title={item.name} onClose={onClose}>
       <dl className="grid grid-cols-2 gap-3">
         <div>
-          <dt className="text-sm text-gray-400">Precio</dt>
+          <dt className="text-sm text-gray-400">{t('Precio')}</dt>
           <dd><Money cp={item.priceCp} denomination={item.priceDenomination} /></dd>
         </div>
         <div>
-          <dt className="text-sm text-gray-400">Quedan</dt>
+          <dt className="text-sm text-gray-400">{t('Quedan')}</dt>
           <dd className="font-medium text-gray-100">
-            {item.unlimitedStock ? 'sin límite' : item.quantity === 0 ? 'agotado' : item.quantity}
+            {item.unlimitedStock ? t('sin límite') : item.quantity === 0 ? t('agotado') : item.quantity}
           </dd>
         </div>
         <div>
-          <dt className="text-sm text-gray-400">Tipo</dt>
+          <dt className="text-sm text-gray-400">{t('Tipo')}</dt>
           <dd className="font-medium text-gray-100">{TYPE_LABELS[item.type]} · {RARITY_LABELS[item.rarity]}</dd>
         </div>
         {item.category && (
           <div>
-            <dt className="text-sm text-gray-400">Categoría</dt>
+            <dt className="text-sm text-gray-400">{t('Categoría')}</dt>
             <dd className="font-medium text-gray-100">{item.category}</dd>
           </div>
         )}
         {item.weight !== null && (
           <div>
-            <dt className="text-sm text-gray-400">Peso</dt>
+            <dt className="text-sm text-gray-400">{t('Peso')}</dt>
             <dd className="font-medium text-gray-100">{item.weight} lb</dd>
           </div>
         )}
       </dl>
-      {item.negotiable && <p className="text-sm text-indigo-300">Negociable: se puede ofrecer otro precio.</p>}
+      {item.negotiable && <p className="text-sm text-indigo-300">{t('Negociable: se puede ofrecer otro precio.')}</p>}
       {properties.length > 0 && (
         <dl className="space-y-1">
           {properties.map(([key, value]) => (

@@ -1,4 +1,6 @@
 import axios, { AxiosError } from 'axios'
+import { lang, t } from '../i18n'
+import { serverMessage } from '../i18n/server'
 import { basePath } from '../lib/basePath'
 
 /** Ruta bajo la que está la app: vacía en la raíz, o p. ej. `/tienda`. */
@@ -12,12 +14,18 @@ export const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 })
 
-/** Mensaje para mostrar: el `detail` del ProblemDetail del backend, ya en español. */
-export function errorMessage(error: unknown, fallback = 'Algo salió mal; vuelve a intentarlo.'): string {
+// Los avisos de validación de Java salen en el idioma del pedido.
+api.interceptors.request.use((config) => {
+  config.headers.set('Accept-Language', lang())
+  return config
+})
+
+/** Mensaje para mostrar: el `detail` del ProblemDetail del backend (en español), en el idioma elegido. */
+export function errorMessage(error: unknown, fallback = t('Algo salió mal; vuelve a intentarlo.')): string {
   if (error instanceof AxiosError) {
     const detail = (error.response?.data as { detail?: string } | undefined)?.detail
-    if (detail) return detail
-    if (!error.response) return 'No hay conexión con el servidor'
+    if (detail) return serverMessage(detail)
+    if (!error.response) return t('No hay conexión con el servidor')
   }
   return fallback
 }

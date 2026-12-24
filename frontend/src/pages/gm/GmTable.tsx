@@ -5,6 +5,7 @@ import { CopyUrlButton } from '../../components/ui/CopyUrlButton'
 import { EmptyState, Spinner } from '../../components/ui/Feedback'
 import { QrImage } from '../../components/ui/QrImage'
 import { secondaryButton, smallButton } from '../../components/ui/styles'
+import { t } from '../../i18n'
 
 interface QrCardProps {
   url: string | null
@@ -20,7 +21,7 @@ function QrCard({ url, title, subtitle, status }: QrCardProps) {
     <div className="flex flex-col items-center gap-3 p-6 rounded-xl bg-gray-800 border border-gray-700 break-inside-avoid
       print:gap-2 print:p-[4mm] print:rounded-none print:bg-white print:border-dashed print:border-gray-400
       print:[&_img]:w-[48mm]">
-      {url && <QrImage value={url} size={240} alt={`QR de ${title}`} />}
+      {url && <QrImage value={url} size={240} alt={t('QR de {name}', { name: title })} />}
       <p className="text-xl font-semibold text-center text-gray-100 print:text-base print:text-black">{title}</p>
       {subtitle && <p className="text-center text-gray-400 -mt-2 print:text-gray-700">{subtitle}</p>}
       {status && <p className="no-print text-gray-400 -mt-2">{status}</p>}
@@ -40,19 +41,19 @@ export function GmTable() {
   const { data: shops = [], isLoading: loadingShops } = useInventories('SHOP')
   if (isLoading || loadingShops) return <Spinner />
   if (characters.length === 0 && shops.length === 0) {
-    return <EmptyState title="Todavía no hay personajes ni tiendas">Créalos desde el panel y sus QR aparecen aquí.</EmptyState>
+    return <EmptyState title={t('Todavía no hay personajes ni tiendas')}>{t('Créalos desde el panel y sus QR aparecen aquí.')}</EmptyState>
   }
-  const shopNote = (shop: Inventory) => (shop.visibleToPlayers ? 'Vitrina' : 'Vitrina · cerrada')
+  const shopNote = (shop: Inventory) => (shop.visibleToPlayers ? t('Vitrina') : t('Vitrina · cerrada'))
   return (
     <div className="print-sheet space-y-6 print:px-px">
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-100">Mesa</h1>
-          <p className="text-gray-400">Cada jugador escanea el QR de su personaje una vez; su teléfono queda con la sesión.</p>
+          <h1 className="text-2xl font-bold text-gray-100">{t('Mesa')}</h1>
+          <p className="text-gray-400">{t('Cada jugador escanea el QR de su personaje una vez; su teléfono queda con la sesión.')}</p>
         </div>
-        <button type="button" onClick={() => window.print()} title="También con Ctrl+P. Para un PDF, elige «Guardar como PDF» como impresora."
+        <button type="button" onClick={() => window.print()} title={t('También con Ctrl+P. Para un PDF, elige «Guardar como PDF» como impresora.')}
           className={`${secondaryButton} ${smallButton}`}>
-          <Printer className="w-4 h-4" /> Imprimir
+          <Printer className="w-4 h-4" /> {t('Imprimir')}
         </button>
       </div>
       {characters.length > 0 && (
@@ -63,10 +64,9 @@ export function GmTable() {
       {shops.length > 0 && (
         <section className="space-y-4">
           <div>
-            <h2 className="text-xl font-semibold text-gray-100 break-after-avoid print:text-black">Tiendas</h2>
+            <h2 className="text-xl font-semibold text-gray-100 break-after-avoid print:text-black">{t('Tiendas')}</h2>
             <p className="no-print text-gray-400">
-              Un jugador de la campaña que lo escanea va directo al mostrador. Cualquier otro ve la vitrina:
-              lo que hay a la venta, sin sesión. Lo oculto no aparece.
+              {t('Un jugador de la campaña que lo escanea va directo al mostrador. Cualquier otro ve la vitrina: lo que hay a la venta, sin sesión. Lo oculto no aparece.')}
             </p>
           </div>
           <div className={grid}>

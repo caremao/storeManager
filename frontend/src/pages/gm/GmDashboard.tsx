@@ -10,6 +10,7 @@ import { ErrorBox, Spinner } from '../../components/ui/Feedback'
 import { card, primaryButton, smallButton } from '../../components/ui/styles'
 import { Money } from '../../components/ui/Money'
 import { InventoryFormModal } from './InventoryFormModal'
+import { t } from '../../i18n'
 
 export function GmDashboard() {
   const { data: inventories = [], isLoading } = useInventories()
@@ -27,16 +28,16 @@ export function GmDashboard() {
     <div className="space-y-6">
       <section className={`${card} p-4 sm:p-6`}>
         <h2 className="flex items-center gap-2 text-xl font-semibold text-gray-100 mb-4">
-          Solicitudes pendientes
+          {t('Solicitudes pendientes')}
           {pending.length > 0 && (
             <span className="px-2 py-0.5 text-sm rounded-full bg-yellow-900/50 text-yellow-300">{pending.length}</span>
           )}
         </h2>
-        <TradeList trades={pending} mode="gm" emptyText="Nadie está esperando en el mostrador." />
+        <TradeList trades={pending} mode="gm" emptyText={t('Nadie está esperando en el mostrador.')} />
         {countered.length > 0 && (
           <>
             <h3 className="mt-6 mb-3 text-sm font-semibold uppercase tracking-wider text-gray-400">
-              Contraofertas esperando al jugador
+              {t('Contraofertas esperando al jugador')}
             </h3>
             <TradeList trades={countered} mode="gm" />
           </>
@@ -44,13 +45,13 @@ export function GmDashboard() {
       </section>
 
       <div className="grid lg:grid-cols-2 gap-6">
-        <InventorySection title="Tiendas" kind="SHOP" items={shops} onCreate={() => setCreating('SHOP')} />
-        <InventorySection title="Personajes" kind="CHARACTER" items={characters} onCreate={() => setCreating('CHARACTER')} />
+        <InventorySection title={t('Tiendas')} kind="SHOP" items={shops} onCreate={() => setCreating('SHOP')} />
+        <InventorySection title={t('Personajes')} kind="CHARACTER" items={characters} onCreate={() => setCreating('CHARACTER')} />
       </div>
 
       <TableRules />
 
-      <HistoryPanel title="Últimos movimientos" />
+      <HistoryPanel title={t('Últimos movimientos')} />
 
       {creating && (
         <InventoryFormModal
@@ -75,11 +76,11 @@ function InventorySection({ title, kind, items, onCreate }: {
         <h2 className="text-xl font-semibold text-gray-100">{title}</h2>
         <button type="button" onClick={onCreate} className={`${primaryButton} ${smallButton}`}>
           <Plus className="w-4 h-4" />
-          {kind === 'SHOP' ? 'Nueva tienda' : 'Nuevo personaje'}
+          {kind === 'SHOP' ? t('Nueva tienda') : t('Nuevo personaje')}
         </button>
       </div>
       {items.length === 0 ? (
-        <p className="text-gray-400">{kind === 'SHOP' ? 'Todavía no hay tiendas.' : 'Todavía no hay personajes.'}</p>
+        <p className="text-gray-400">{kind === 'SHOP' ? t('Todavía no hay tiendas.') : t('Todavía no hay personajes.')}</p>
       ) : (
         <ul className="space-y-2">
           {items.map((inv) => (
@@ -89,7 +90,7 @@ function InventorySection({ title, kind, items, onCreate }: {
                 <div className="min-w-0">
                   <p className="font-medium text-gray-100 truncate">{inv.name}</p>
                   <p className="text-sm text-gray-400 truncate">
-                    {kind === 'CHARACTER' ? inv.playerName || 'sin jugador asignado' : inv.description || ' '}
+                    {kind === 'CHARACTER' ? inv.playerName || t('sin jugador asignado') : inv.description || ' '}
                   </p>
                 </div>
                 {kind === 'SHOP' ? <ShopBadges shop={inv} /> : (
@@ -114,7 +115,7 @@ function TableRules() {
   const allowed = me.campaign.playersCanAddCoins
   return (
     <section className={`${card} p-4 sm:p-6`}>
-      <h2 className="text-xl font-semibold text-gray-100 mb-3">Reglas de la mesa</h2>
+      <h2 className="text-xl font-semibold text-gray-100 mb-3">{t('Reglas de la mesa')}</h2>
       {update.error && <div className="mb-3"><ErrorBox>{errorMessage(update.error)}</ErrorBox></div>}
       <label className="flex items-start gap-3 text-gray-300">
         <input
@@ -125,10 +126,9 @@ function TableRules() {
           className="mt-1 w-4 h-4 accent-indigo-500"
         />
         <span>
-          Los jugadores pueden sumarse monedas
+          {t('Los jugadores pueden sumarse monedas')}
           <span className="block text-sm text-gray-500">
-            Si lo apagas, gastan desde su bolsa pero las monedas nuevas (botín, pagos) se las das tú.
-            Las ventas a una tienda siempre las apruebas tú.
+            {t('Si lo apagas, gastan desde su bolsa pero las monedas nuevas (botín, pagos) se las das tú. Las ventas a una tienda siempre las apruebas tú.')}
           </span>
         </span>
       </label>
@@ -140,11 +140,11 @@ function ShopBadges({ shop }: { shop: Inventory }) {
   return (
     <span className="flex items-center gap-2 text-gray-400">
       {shop.visibleToPlayers
-        ? <span title="Abierta"><Eye className="w-4 h-4 text-green-400" /></span>
-        : <span title="Cerrada"><EyeOff className="w-4 h-4" /></span>}
+        ? <span title={t('Abierta')}><Eye className="w-4 h-4 text-green-400" /></span>
+        : <span title={t('Cerrada')}><EyeOff className="w-4 h-4" /></span>}
       {shop.requiresApproval
-        ? <span title="Requiere aprobación"><ShieldCheck className="w-4 h-4" /></span>
-        : <span title="Compra directa"><Zap className="w-4 h-4 text-yellow-400" /></span>}
+        ? <span title={t('Requiere aprobación')}><ShieldCheck className="w-4 h-4" /></span>
+        : <span title={t('Compra directa')}><Zap className="w-4 h-4 text-yellow-400" /></span>}
     </span>
   )
 }

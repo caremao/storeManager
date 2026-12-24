@@ -5,6 +5,7 @@ import type { AdminCampaign } from '../../api/types'
 import { ErrorBox } from '../../components/ui/Feedback'
 import { Modal } from '../../components/ui/Modal'
 import { dangerSolidButton, input, label, primaryButton, secondaryButton } from '../../components/ui/styles'
+import { t, tx } from '../../i18n'
 
 /** Contraseña nueva para el GM (p. ej. si olvidó la suya). Cierra sus sesiones abiertas. */
 export function ResetPassphraseModal({ campaign, onDone, onClose }: {
@@ -20,8 +21,8 @@ export function ResetPassphraseModal({ campaign, onDone, onClose }: {
   const submit = async (e?: React.FormEvent) => {
     e?.preventDefault()
     setLocalError(null)
-    if (passphrase.length < 8) return setLocalError('La contraseña debe tener al menos 8 caracteres')
-    if (passphrase !== confirm) return setLocalError('Las contraseñas no coinciden')
+    if (passphrase.length < 8) return setLocalError(t('La contraseña debe tener al menos 8 caracteres'))
+    if (passphrase !== confirm) return setLocalError(t('Las contraseñas no coinciden'))
     try {
       await reset.mutateAsync({ campaignId: campaign.id, passphrase })
       onDone()
@@ -35,13 +36,13 @@ export function ResetPassphraseModal({ campaign, onDone, onClose }: {
 
   return (
     <Modal
-      title={`Contraseña de ${campaign.name}`}
+      title={t('Contraseña de {name}', { name: campaign.name })}
       onClose={onClose}
       footer={
         <>
-          <button type="button" onClick={onClose} className={secondaryButton}>Cancelar</button>
+          <button type="button" onClick={onClose} className={secondaryButton}>{t('Cancelar')}</button>
           <button type="button" onClick={() => submit()} disabled={reset.isPending} className={primaryButton}>
-            {reset.isPending ? 'Guardando…' : 'Cambiar contraseña'}
+            {reset.isPending ? t('Guardando…') : t('Cambiar contraseña')}
           </button>
         </>
       }
@@ -49,16 +50,15 @@ export function ResetPassphraseModal({ campaign, onDone, onClose }: {
       <form onSubmit={submit} className="space-y-4">
         {error && <ErrorBox>{error}</ErrorBox>}
         <p className="text-gray-300">
-          La contraseña actual deja de servir y quien esté dentro como GM tiene que volver a entrar. Los jugadores
-          siguen conectados.
+          {t('La contraseña actual deja de servir y quien esté dentro como GM tiene que volver a entrar. Los jugadores siguen conectados.')}
         </p>
         <div>
-          <label htmlFor="reset-pass" className={label}>Contraseña nueva del GM</label>
+          <label htmlFor="reset-pass" className={label}>{t('Contraseña nueva del GM')}</label>
           <input id="reset-pass" type="password" value={passphrase} onChange={(e) => setPassphrase(e.target.value)}
             autoComplete="new-password" className={input} />
         </div>
         <div>
-          <label htmlFor="reset-confirm" className={label}>Repite la contraseña</label>
+          <label htmlFor="reset-confirm" className={label}>{t('Repite la contraseña')}</label>
           <input id="reset-confirm" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)}
             autoComplete="new-password" className={input} />
         </div>
@@ -88,28 +88,32 @@ export function DeleteCampaignModal({ campaign, onClose }: { campaign: AdminCamp
 
   return (
     <Modal
-      title={`Borrar ${campaign.name}`}
+      title={t('Borrar {name}', { name: campaign.name })}
       onClose={onClose}
       footer={
         <>
-          <button type="button" onClick={onClose} className={secondaryButton}>Cancelar</button>
+          <button type="button" onClick={onClose} className={secondaryButton}>{t('Cancelar')}</button>
           <button type="button" onClick={submit} disabled={!matches || remove.isPending} className={dangerSolidButton}>
-            {remove.isPending ? 'Borrando…' : 'Borrar para siempre'}
+            {remove.isPending ? t('Borrando…') : t('Borrar para siempre')}
           </button>
         </>
       }
     >
       {remove.error && <ErrorBox>{errorMessage(remove.error)}</ErrorBox>}
       <p className="text-gray-300">
-        Se borra <span className="font-mono text-gray-100">{campaign.slug}</span> con{' '}
-        {shops} {shops === 1 ? 'tienda' : 'tiendas'}, {characters} {characters === 1 ? 'personaje' : 'personajes'},
-        sus objetos y monedas, las solicitudes y todo el historial.
-        {campaign.sessions.length > 0 && ` Se cierran las ${campaign.sessions.length} sesiones abiertas.`} Los QR dejan
-        de funcionar. No se puede deshacer.
+        {tx('Se borra {slug} con {shops}, {characters}, sus objetos y monedas, las solicitudes y todo el historial.', {
+          slug: <span className="font-mono text-gray-100">{campaign.slug}</span>,
+          shops: `${shops} ${shops === 1 ? t('tienda') : t('tiendas')}`,
+          characters: `${characters} ${characters === 1 ? t('personaje') : t('personajes')}`,
+        })}{' '}
+        {campaign.sessions.length > 0 && `${t('Se cierran las {n} sesiones abiertas.', { n: campaign.sessions.length })} `}
+        {t('Los QR dejan de funcionar. No se puede deshacer.')}
       </p>
       <div>
         <label htmlFor="delete-confirm" className={label}>
-          Escribe <span className="font-semibold text-gray-100">{campaign.name}</span> para confirmar
+          {tx('Escribe {name} para confirmar', {
+            name: <span className="font-semibold text-gray-100">{campaign.name}</span>,
+          })}
         </label>
         <input id="delete-confirm" value={typed} onChange={(e) => setTyped(e.target.value)}
           autoComplete="off" className={input} />

@@ -1,5 +1,6 @@
 import { COINS, type Denomination, type MoneyValue } from '../../lib/coins'
 import { inputBase } from './styles'
+import { t } from '../../i18n'
 
 interface MoneyInputProps {
   id: string
@@ -25,7 +26,7 @@ export function MoneyInput({ id, value, onChange, disabled, compact }: MoneyInpu
         className={`${inputBase} ${padding} flex-1 min-w-0`}
       />
       <select
-        aria-label="Moneda"
+        aria-label={t('Moneda')}
         value={value.denomination}
         disabled={disabled}
         onChange={(e) => onChange({ ...value, denomination: e.target.value as Denomination })}

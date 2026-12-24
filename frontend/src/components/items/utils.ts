@@ -1,6 +1,7 @@
+import { labels, t } from '../../i18n'
 import type { Item, ItemInput, ItemRarity, ItemType } from '../../api/types'
 
-// Colores por rareza tomados del proyecto original; etiquetas en español.
+// Colores por rareza tomados del proyecto original; etiquetas en el idioma elegido.
 export const RARITY_COLORS: Record<ItemRarity, { bg: string; border: string; text: string; badge: string }> = {
   COMMON: { bg: 'bg-gray-800', border: 'border-gray-500', text: 'text-gray-400', badge: 'bg-gray-700 text-gray-300' },
   UNCOMMON: { bg: 'bg-green-900/30', border: 'border-green-500', text: 'text-green-400', badge: 'bg-green-900/40 text-green-300' },
@@ -10,28 +11,28 @@ export const RARITY_COLORS: Record<ItemRarity, { bg: string; border: string; tex
   ARTIFACT: { bg: 'bg-red-900/30', border: 'border-red-500', text: 'text-red-400', badge: 'bg-red-900/40 text-red-300' },
 }
 
-export const TYPE_LABELS: Record<ItemType, string> = {
+export const TYPE_LABELS: Record<ItemType, string> = labels({
   EQUIPMENT: 'Equipo',
   POTION: 'Poción',
   SCROLL: 'Pergamino',
   CONSUMABLE: 'Consumible',
   MISC: 'Varios',
-}
+})
 
-export const RARITY_LABELS: Record<ItemRarity, string> = {
+export const RARITY_LABELS: Record<ItemRarity, string> = labels({
   COMMON: 'Común',
   UNCOMMON: 'Poco común',
   RARE: 'Raro',
   VERY_RARE: 'Muy raro',
   LEGENDARY: 'Legendario',
   ARTIFACT: 'Artefacto',
-}
+})
 
 export const ITEM_TYPES: ItemType[] = ['EQUIPMENT', 'POTION', 'SCROLL', 'CONSUMABLE', 'MISC']
 export const ITEM_RARITIES: ItemRarity[] = ['COMMON', 'UNCOMMON', 'RARE', 'VERY_RARE', 'LEGENDARY', 'ARTIFACT']
 
 /** Propiedades que trae el catálogo SRD (ver tools/convert_srd.py), en el orden en que se muestran. */
-export const PROPERTY_LABELS: Record<string, string> = {
+export const PROPERTY_LABELS: Record<string, string> = labels({
   weaponCategory: 'Tipo de arma',
   damage: 'Daño',
   twoHandedDamage: 'Daño a dos manos',
@@ -45,11 +46,11 @@ export const PROPERTY_LABELS: Record<string, string> = {
   speed: 'Velocidad',
   capacity: 'Capacidad',
   contents: 'Contenido',
-}
+})
 
 export function formatProperty(value: unknown): string {
   if (Array.isArray(value)) return value.join(', ')
-  if (typeof value === 'boolean') return value ? 'Sí' : 'No'
+  if (typeof value === 'boolean') return value ? t('Sí') : t('No')
   return String(value)
 }
 
@@ -57,8 +58,8 @@ export function formatProperty(value: unknown): string {
 export function keyStat(item: Pick<Item, 'properties'>): string | null {
   const p = item.properties
   if (!p) return null
-  if (p.damage) return `Daño ${formatProperty(p.damage)}`
-  if (p.armorClass) return `CA ${formatProperty(p.armorClass)}`
+  if (p.damage) return `${t('Daño')} ${formatProperty(p.damage)}`
+  if (p.armorClass) return `${t('CA')} ${formatProperty(p.armorClass)}`
   return null
 }
 

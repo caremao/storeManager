@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { ItemType } from '../../api/types'
 import { useDebounce } from '../../hooks/useDebounce'
+import { lang } from '../../i18n'
 import { ITEM_TYPES } from './utils'
 
 /** Lo mínimo para filtrar: sirve para los items y para los productos de la vitrina. */
@@ -44,7 +45,7 @@ export function categoriesOf(items: Filterable[]): CategoryOption[] {
       )[0]
       return { key, label, count: [...counts.values()].reduce((sum, n) => sum + n, 0) }
     })
-    .sort((a, b) => a.label.localeCompare(b.label, 'es'))
+    .sort((a, b) => a.label.localeCompare(b.label, lang()))
 }
 
 /** El texto busca en el nombre y en la categoría; el tipo y la categoría elegidos se suman. */

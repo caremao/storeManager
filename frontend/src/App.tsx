@@ -1,5 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
 import { BASE_PATH } from './api/client'
+import { useLang } from './i18n'
 import { AppLayout } from './components/layout/AppLayout'
 import { RequireRole } from './components/layout/RequireRole'
 import { Home } from './pages/Home'
@@ -15,6 +17,11 @@ import { ShopCounter } from './pages/player/ShopCounter'
 import { ShopList } from './pages/player/ShopList'
 
 export default function App() {
+  // Al cambiar de idioma se vuelve a pintar todo desde aquí.
+  const lang = useLang()
+  useEffect(() => {
+    document.documentElement.lang = lang
+  }, [lang])
   return (
     <BrowserRouter basename={BASE_PATH || '/'}>
       <Routes>

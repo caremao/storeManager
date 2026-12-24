@@ -4,6 +4,7 @@ import type { Item, ItemType } from '../../api/types'
 import { Money } from '../ui/Money'
 import { RARITY_COLORS, RARITY_LABELS, TYPE_LABELS, keyStat } from './utils'
 import type { ValueLine } from './value'
+import { t } from '../../i18n'
 
 const TYPE_ICONS: Record<ItemType, ComponentType<{ className?: string }>> = {
   EQUIPMENT: Sword,
@@ -69,7 +70,7 @@ export function ItemCard({ item, onClick, price, values, showStock, footer }: It
               <h3 className="font-semibold text-gray-100 truncate">{item.name}</h3>
               {showStock ? (
                 <span className="flex-shrink-0 px-2 py-0.5 text-xs font-medium bg-indigo-900/40 text-indigo-300 rounded-full">
-                  {item.unlimitedStock ? '∞' : soldOut ? 'Agotado' : `quedan ${item.quantity}`}
+                  {item.unlimitedStock ? '∞' : soldOut ? t('Agotado') : t('quedan {n}', { n: item.quantity })}
                 </span>
               ) : (
                 item.quantity > 1 && (
@@ -90,15 +91,15 @@ export function ItemCard({ item, onClick, price, values, showStock, footer }: It
               {stat &&<span className="text-xs text-gray-400">· {stat}</span>}
               {item.hidden && (
                 <span className="inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded bg-yellow-900/40 text-yellow-300">
-                  <EyeOff className="w-3 h-3" /> Oculto
+                  <EyeOff className="w-3 h-3" /> {t('Oculto')}
                 </span>
               )}
               {item.negotiable && (
-                <span className="text-xs px-1.5 py-0.5 rounded bg-indigo-900/50 text-indigo-300">Negociable</span>
+                <span className="text-xs px-1.5 py-0.5 rounded bg-indigo-900/50 text-indigo-300">{t('Negociable')}</span>
               )}
               {!item.valueRevealed && !values && (
                 <span className="text-xs px-1.5 py-0.5 rounded bg-gray-700 text-gray-300">
-                  {item.perceivedValueCp === null ? 'Valor desconocido' : 'Valor estimado'}
+                  {item.perceivedValueCp === null ? t('Valor desconocido') : t('Valor estimado')}
                 </span>
               )}
             </div>

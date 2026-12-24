@@ -4,6 +4,7 @@ import { errorMessage } from '../api/client'
 import { useJoin } from '../api/hooks'
 import { ErrorBox, Spinner } from '../components/ui/Feedback'
 import { card } from '../components/ui/styles'
+import { t } from '../i18n'
 
 /**
  * Destino del QR: cambia el token por una cookie de sesión y lo saca del historial del navegador.
@@ -30,10 +31,10 @@ export function Join() {
   if (!token || join.isError) {
     return (
       <div className={`${card} max-w-md mx-auto p-6 space-y-4`}>
-        <ErrorBox>{token ? errorMessage(join.error) : 'Este link no trae el código del personaje.'}</ErrorBox>
-        <Link to="/" className="text-indigo-400 hover:text-indigo-300">← Volver al inicio</Link>
+        <ErrorBox>{token ? errorMessage(join.error) : t('Este link no trae el código del personaje.')}</ErrorBox>
+        <Link to="/" className="text-indigo-400 hover:text-indigo-300">{t('← Volver al inicio')}</Link>
       </div>
     )
   }
-  return <Spinner label="Entrando a la mesa…" />
+  return <Spinner label={t('Entrando a la mesa…')} />
 }

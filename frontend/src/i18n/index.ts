@@ -8,8 +8,8 @@ import en from './en.json'
 export type Lang = 'es' | 'en'
 export type Text = keyof typeof en
 
-/** La comparte patapollo, que en yaper.org está en el mismo origen: el idioma se elige una sola vez. */
-const STORAGE_KEY = 'idioma'
+/** Con prefijo: en yaper.org hay otras herramientas en el mismo origen y cada una tiene su propio idioma. */
+const STORAGE_KEY = 'tienda.idioma'
 const listeners = new Set<() => void>()
 let current: Lang = read()
 

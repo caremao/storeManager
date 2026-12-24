@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
-import { QrCode } from 'lucide-react'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { QrCode, ShieldCheck } from 'lucide-react'
 import { errorMessage } from '../api/client'
 import { useCreateCampaign, useGmLogin, useMe, useServerConfig } from '../api/hooks'
 import { ErrorBox, Spinner } from '../components/ui/Feedback'
@@ -22,7 +22,15 @@ export function Home() {
         <p>¿Eres jugador? Escanea el QR de tu personaje que te muestra el GM; no necesitas cuenta.</p>
       </div>
       <div className="grid md:grid-cols-2 gap-6">
-        <GmLoginForm />
+        <div className="space-y-3">
+          <GmLoginForm />
+          <div className="text-center">
+            <Link to="/admin" className="inline-flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-gray-200">
+              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+              Portal admin
+            </Link>
+          </div>
+        </div>
         <CreateCampaignForm />
       </div>
     </div>

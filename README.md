@@ -129,6 +129,11 @@ Vitest cubre el formato de monedas, el historial y la lectura de CSV.
   - La tienda vende a `valor × sellMarkupPct` y compra a `valor × buybackPct` (por defecto 100 % y 50 %).
   - Al pagar se usan las monedas que hay y solo se rompe una moneda grande si hace falta dar cambio.
 
+### Idiomas
+
+Español e inglés, con las banderas de la cabecera. El texto en español es la clave y `frontend/src/i18n/en.json` trae
+su traducción; un texto sin traducir en `t()` no compila. La plantilla CSV sigue en español.
+
 ## Despliegue en THREE
 
 La imagen se construye en THREE desde una copia del código en `~/projects/storemanager`. El share

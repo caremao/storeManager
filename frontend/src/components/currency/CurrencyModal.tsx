@@ -4,6 +4,7 @@ import type { CurrencyChange } from '../../api/types'
 import { ErrorBox } from '../ui/Feedback'
 import { Modal } from '../ui/Modal'
 import { input, label, primaryButton, secondaryButton } from '../ui/styles'
+import { t } from '../../i18n'
 
 interface CurrencyModalProps {
   mode: 'add' | 'spend'
@@ -39,7 +40,7 @@ export function CurrencyModal({ mode, onSubmit, onClose }: CurrencyModalProps) {
       note: note.trim() || undefined,
     }
     if (!change.platinum && !change.gold && !change.silver && !change.copper) {
-      return setError('Indica al menos una cantidad')
+      return setError(t('Indica al menos una cantidad'))
     }
     setSaving(true)
     setError(null)
@@ -55,13 +56,13 @@ export function CurrencyModal({ mode, onSubmit, onClose }: CurrencyModalProps) {
 
   return (
     <Modal
-      title={mode === 'add' ? 'Sumar monedas' : 'Gastar monedas'}
+      title={mode === 'add' ? t('Sumar monedas') : t('Gastar monedas')}
       onClose={onClose}
       footer={
         <>
-          <button type="button" onClick={onClose} className={secondaryButton}>Cancelar</button>
+          <button type="button" onClick={onClose} className={secondaryButton}>{t('Cancelar')}</button>
           <button type="button" onClick={() => submit()} disabled={saving} className={primaryButton}>
-            {saving ? 'Guardando…' : mode === 'add' ? 'Sumar' : 'Gastar'}
+            {saving ? t('Guardando…') : mode === 'add' ? t('Sumar') : t('Gastar')}
           </button>
         </>
       }
@@ -71,7 +72,7 @@ export function CurrencyModal({ mode, onSubmit, onClose }: CurrencyModalProps) {
         <div className="grid grid-cols-2 gap-4">
           {FIELDS.map((field) => (
             <div key={field.key}>
-              <label htmlFor={`coin-${field.key}`} className={label}>{field.label}</label>
+              <label htmlFor={`coin-${field.key}`} className={label}>{t(field.label)}</label>
               <input
                 id={`coin-${field.key}`}
                 type="number"
@@ -85,7 +86,7 @@ export function CurrencyModal({ mode, onSubmit, onClose }: CurrencyModalProps) {
           ))}
         </div>
         <div>
-          <label htmlFor="coin-note" className={label}>Nota (opcional)</label>
+          <label htmlFor="coin-note" className={label}>{t('Nota (opcional)')}</label>
           <input id="coin-note" value={note} onChange={(e) => setNote(e.target.value)} className={input} />
         </div>
       </form>

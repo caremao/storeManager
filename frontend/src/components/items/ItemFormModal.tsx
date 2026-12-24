@@ -16,6 +16,7 @@ import { Modal } from '../ui/Modal'
 import { MoneyInput } from '../ui/MoneyInput'
 import { input, label, primaryButton, secondaryButton } from '../ui/styles'
 import { ITEM_RARITIES, ITEM_TYPES, RARITY_LABELS, TYPE_LABELS } from './utils'
+import { t } from '../../i18n'
 
 interface ItemFormModalProps {
   /** Si viene, el formulario edita ese item; si no, crea uno nuevo. */
@@ -99,7 +100,7 @@ export function ItemFormModal({
   item,
   forShop,
   role,
-  notesLabel = 'Notas',
+  notesLabel = t('Notas'),
   categories = [],
   onSubmit,
   onClose,
@@ -150,14 +151,14 @@ export function ItemFormModal({
     e?.preventDefault()
     setError(null)
     const quantity = parseInt(form.quantity, 10)
-    if (!form.name.trim()) return setError('El nombre es obligatorio')
+    if (!form.name.trim()) return setError(t('El nombre es obligatorio'))
     if (Number.isNaN(quantity) || quantity < (forShop ? 0 : 1)) {
-      return setError(forShop ? 'La cantidad no puede ser negativa' : 'La cantidad mínima es 1')
+      return setError(forShop ? t('La cantidad no puede ser negativa') : t('La cantidad mínima es 1'))
     }
     const value = moneyValueToCp(form.value)
     const perceived = moneyValueToCp(form.perceived)
     if (Number.isNaN(value) || Number.isNaN(perceived)) {
-      return setError('El valor tiene que ser un número (por ejemplo 2,5)')
+      return setError(t('El valor tiene que ser un número (por ejemplo 2,5)'))
     }
     const weight = form.weight.trim() === '' ? null : parseFloat(form.weight.replace(',', '.'))
     setSaving(true)
@@ -194,7 +195,7 @@ export function ItemFormModal({
   const srdSearch = (
     <div className="p-4 border-b border-gray-700" ref={searchRef}>
       <label className={label} htmlFor="srd-search">
-        Buscar en el SRD (opcional, en inglés)
+        {t('Buscar en el SRD (opcional, en inglés)')}
       </label>
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -226,12 +227,12 @@ export function ItemFormModal({
               <div className="flex items-center gap-2">
                 <span className="font-medium text-gray-100">{srd.name}</span>
                 {srd.source === 'MAGIC_ITEM' && (
-                  <span className="text-xs px-1.5 py-0.5 bg-purple-900/50 text-purple-300 rounded">Mágico</span>
+                  <span className="text-xs px-1.5 py-0.5 bg-purple-900/50 text-purple-300 rounded">{t('Mágico')}</span>
                 )}
               </div>
               <div className="text-sm text-gray-400">
                 {srd.category}
-                {` · ${srd.rarity ? RARITY_LABELS[srd.rarity] : 'rareza variable'}`}
+                {` · ${srd.rarity ? RARITY_LABELS[srd.rarity] : t('rareza variable')}`}
                 {srd.valueCp !== null && ` · ${formatMoney(srd.valueCp, naturalDenomination(srd.valueCp))}`}
               </div>
             </button>
@@ -240,7 +241,7 @@ export function ItemFormModal({
       )}
       {showResults && !isFetching && query.trim().length >= 2 && results.length === 0 && (
         <div className="mt-1 bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-sm text-gray-400">
-          Sin resultados
+          {t('Sin resultados')}
         </div>
       )}
     </div>
@@ -248,16 +249,16 @@ export function ItemFormModal({
 
   return (
     <Modal
-      title={item ? 'Editar item' : 'Agregar item'}
+      title={item ? t('Editar item') : t('Agregar item')}
       onClose={onClose}
       header={srdSearch}
       footer={
         <>
           <button type="button" onClick={onClose} className={secondaryButton}>
-            Cancelar
+            {t('Cancelar')}
           </button>
           <button type="button" onClick={() => handleSubmit()} disabled={saving} className={primaryButton}>
-            {saving ? 'Guardando…' : item ? 'Guardar' : 'Agregar'}
+            {saving ? t('Guardando…') : item ? t('Guardar') : t('Agregar')}
           </button>
         </>
       }
@@ -266,7 +267,7 @@ export function ItemFormModal({
         {error && <ErrorBox>{error}</ErrorBox>}
         <div>
           <label htmlFor="item-name" className={label}>
-            Nombre <span className="text-red-500">*</span>
+            {t('Nombre')} <span className="text-red-500">*</span>
           </label>
           <input
             id="item-name"
@@ -278,22 +279,22 @@ export function ItemFormModal({
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label htmlFor="item-type" className={label}>Tipo</label>
+            <label htmlFor="item-type" className={label}>{t('Tipo')}</label>
             <select id="item-type" value={form.type} onChange={(e) => set('type', e.target.value as ItemType)} className={input}>
               {ITEM_TYPES.map((t) => <option key={t} value={t}>{TYPE_LABELS[t]}</option>)}
             </select>
           </div>
           <div>
-            <label htmlFor="item-rarity" className={label}>Rareza</label>
+            <label htmlFor="item-rarity" className={label}>{t('Rareza')}</label>
             <select id="item-rarity" value={form.rarity} onChange={(e) => set('rarity', e.target.value as ItemRarity)} className={input}>
               {ITEM_RARITIES.map((r) => <option key={r} value={r}>{RARITY_LABELS[r]}</option>)}
             </select>
           </div>
         </div>
         <div>
-          <label htmlFor="item-category" className={label}>Categoría</label>
+          <label htmlFor="item-category" className={label}>{t('Categoría')}</label>
           <input id="item-category" value={form.category} onChange={(e) => set('category', e.target.value)}
-            list="item-categories" maxLength={100} autoComplete="off" placeholder="Armas, Pociones, Herramientas…"
+            list="item-categories" maxLength={100} autoComplete="off" placeholder={t('Armas, Pociones, Herramientas…')}
             className={input} />
           <datalist id="item-categories">
             {categories.map((c) => <option key={c} value={c} />)}
@@ -301,12 +302,12 @@ export function ItemFormModal({
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label htmlFor="item-quantity" className={label}>Cantidad</label>
+            <label htmlFor="item-quantity" className={label}>{t('Cantidad')}</label>
             <input id="item-quantity" type="number" inputMode="numeric" min={forShop ? 0 : 1} value={form.quantity}
               disabled={form.unlimitedStock} onChange={(e) => set('quantity', e.target.value)} className={input} />
           </div>
           <div>
-            <label htmlFor="item-weight" className={label}>Peso (lb)</label>
+            <label htmlFor="item-weight" className={label}>{t('Peso (lb)')}</label>
             <input id="item-weight" type="number" inputMode="decimal" min={0} step="0.1" value={form.weight}
               onChange={(e) => set('weight', e.target.value)} className={input} />
           </div>
@@ -314,7 +315,7 @@ export function ItemFormModal({
         {gm ? (
           <>
             <div>
-              <label htmlFor="item-value" className={label}>{forShop ? 'Valor' : 'Valor real'}</label>
+              <label htmlFor="item-value" className={label}>{forShop ? t('Valor') : t('Valor real')}</label>
               <MoneyInput id="item-value" value={form.value} onChange={(v) => set('value', v)} />
             </div>
             {!forShop && (
@@ -322,12 +323,12 @@ export function ItemFormModal({
                 <label className="flex items-center gap-2 text-gray-300">
                   <input type="checkbox" checked={form.valueRevealed}
                     onChange={(e) => set('valueRevealed', e.target.checked)} className="w-4 h-4 accent-indigo-500" />
-                  El jugador conoce el valor real
+                  {t('El jugador conoce el valor real')}
                 </label>
                 {!form.valueRevealed && (
                   <div>
                     <label htmlFor="item-perceived" className={label}>
-                      Lo que cree el jugador que vale (vacío = desconocido)
+                      {t('Lo que cree el jugador que vale (vacío = desconocido)')}
                     </label>
                     <MoneyInput id="item-perceived" value={form.perceived} onChange={(v) => set('perceived', v)} />
                   </div>
@@ -337,7 +338,7 @@ export function ItemFormModal({
           </>
         ) : (
           <div>
-            <label htmlFor="item-perceived" className={label}>Cuánto crees que vale (opcional)</label>
+            <label htmlFor="item-perceived" className={label}>{t('Cuánto crees que vale (opcional)')}</label>
             <MoneyInput id="item-perceived" value={form.perceived} onChange={(v) => set('perceived', v)} />
           </div>
         )}
@@ -346,22 +347,22 @@ export function ItemFormModal({
             <label className="flex items-center gap-2 text-gray-300">
               <input type="checkbox" checked={form.unlimitedStock}
                 onChange={(e) => set('unlimitedStock', e.target.checked)} className="w-4 h-4 accent-indigo-500" />
-              Stock ilimitado (no se agota al vender)
+              {t('Stock ilimitado (no se agota al vender)')}
             </label>
             <label className="flex items-center gap-2 text-gray-300">
               <input type="checkbox" checked={form.negotiable}
                 onChange={(e) => set('negotiable', e.target.checked)} className="w-4 h-4 accent-indigo-500" />
-              Negociable: el jugador puede ofrecer otro precio
+              {t('Negociable: el jugador puede ofrecer otro precio')}
             </label>
             <label className="flex items-center gap-2 text-gray-300">
               <input type="checkbox" checked={form.hidden}
                 onChange={(e) => set('hidden', e.target.checked)} className="w-4 h-4 accent-indigo-500" />
-              Oculto: los jugadores no lo ven hasta que lo muestres
+              {t('Oculto: los jugadores no lo ven hasta que lo muestres')}
             </label>
           </>
         )}
         <div>
-          <label htmlFor="item-description" className={label}>Descripción</label>
+          <label htmlFor="item-description" className={label}>{t('Descripción')}</label>
           <textarea id="item-description" rows={4} value={form.description}
             onChange={(e) => set('description', e.target.value)} className={`${input} resize-y`} />
         </div>

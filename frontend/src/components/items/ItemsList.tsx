@@ -5,6 +5,7 @@ import { ItemCard } from './ItemCard'
 import { ItemFilters } from './ItemFilters'
 import { useItemFilter } from './filter'
 import type { ValueLine } from './value'
+import { t } from '../../i18n'
 
 interface ItemsListProps {
   items: Item[]
@@ -29,7 +30,7 @@ export function ItemsList({
   valuesOf,
   showStock,
   renderFooter,
-  emptyText = 'Todavía no hay nada aquí',
+  emptyText = t('Todavía no hay nada aquí'),
 }: ItemsListProps) {
   const filter = useItemFilter(items)
 
@@ -38,7 +39,7 @@ export function ItemsList({
       <ItemFilters filter={filter} onAddClick={onAddClick} />
 
       {isLoading ? (
-        <div className="text-center py-8 text-gray-400">Cargando…</div>
+        <div className="text-center py-8 text-gray-400">{t('Cargando…')}</div>
       ) : filter.visible.length === 0 ? (
         <NothingHere filtered={filter.filtered} emptyText={emptyText} onClear={filter.clear} />
       ) : (
@@ -64,10 +65,10 @@ export function NothingHere({ filtered, emptyText, onClear }: { filtered: boolea
   return (
     <div className="text-center py-10 bg-gray-800 rounded-lg border-2 border-dashed border-gray-600">
       <PackageOpen className="mx-auto w-10 h-10 text-gray-400" />
-      <p className="mt-3 text-gray-400">{filtered ? 'Nada coincide con la búsqueda' : emptyText}</p>
+      <p className="mt-3 text-gray-400">{filtered ? t('Nada coincide con la búsqueda') : emptyText}</p>
       {filtered && (
         <button type="button" onClick={onClear} className="mt-2 text-indigo-400 hover:text-indigo-300">
-          Ver todo
+          {t('Ver todo')}
         </button>
       )}
     </div>

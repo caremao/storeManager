@@ -2,6 +2,7 @@ import { Plus, Search, Tag } from 'lucide-react'
 import { input, primaryButton } from '../ui/styles'
 import type { ItemFilter } from './filter'
 import { TYPE_LABELS } from './utils'
+import { t } from '../../i18n'
 
 interface ItemFiltersProps {
   filter: ItemFilter
@@ -21,8 +22,8 @@ export function ItemFilters({ filter, onAddClick }: ItemFiltersProps) {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
           <input
             type="search"
-            placeholder="Buscar por nombre o categoría…"
-            aria-label="Buscar por nombre o categoría"
+            placeholder={t('Buscar por nombre o categoría…')}
+            aria-label={t('Buscar por nombre o categoría')}
             value={filter.search}
             onChange={(e) => filter.setSearch(e.target.value)}
             className={`${input} pl-10`}
@@ -31,7 +32,7 @@ export function ItemFilters({ filter, onAddClick }: ItemFiltersProps) {
         {onAddClick && (
           <button type="button" onClick={onAddClick} className={primaryButton}>
             <Plus className="w-5 h-5" />
-            <span className="hidden sm:inline">Agregar</span>
+            <span className="hidden sm:inline">{t('Agregar')}</span>
           </button>
         )}
       </div>
@@ -48,7 +49,7 @@ export function ItemFilters({ filter, onAddClick }: ItemFiltersProps) {
                   filter.type === key ? 'bg-gray-700 text-gray-100 shadow' : 'text-gray-400 hover:text-gray-200'
                 }`}
               >
-                {key === 'ALL' ? 'Todo' : TYPE_LABELS[key]}
+                {key === 'ALL' ? t('Todo') : TYPE_LABELS[key]}
                 <span className="px-1.5 text-xs rounded-full bg-gray-600 text-gray-300">{filter.typeCounts[key]}</span>
               </button>
             ))}
@@ -58,9 +59,9 @@ export function ItemFilters({ filter, onAddClick }: ItemFiltersProps) {
 
       {filter.categories.length > 0 && (
         <div className={scrollRow}>
-          <div className="flex items-center gap-2 min-w-max" role="group" aria-label="Categoría">
+          <div className="flex items-center gap-2 min-w-max" role="group" aria-label={t('Categoría')}>
             <Tag className="w-4 h-4 text-gray-400" aria-hidden />
-            {[{ key: null, label: 'Todas' }, ...filter.categories].map((c) => {
+            {[{ key: null, label: t('Todas') }, ...filter.categories].map((c) => {
               const active = filter.category === c.key
               return (
                 <button

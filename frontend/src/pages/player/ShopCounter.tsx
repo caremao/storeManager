@@ -12,6 +12,7 @@ import { EmptyState, ErrorBox, Spinner, SuccessBox } from '../../components/ui/F
 import { Money } from '../../components/ui/Money'
 import { card } from '../../components/ui/styles'
 import { applyPct, formatMoney } from '../../lib/coins'
+import { t } from '../../i18n'
 
 /** El mostrador: el stock de la tienda con sus precios y lo que el jugador le puede vender. */
 export function ShopCounter() {
@@ -23,8 +24,8 @@ export function ShopCounter() {
   if (isLoading) return <Spinner />
   if (!shop || isStatus(error, 404)) {
     return (
-      <EmptyState title="Esta tienda está cerrada">
-        <Link to="/pj/tiendas" className="text-indigo-400 hover:text-indigo-300">Ver las tiendas abiertas</Link>
+      <EmptyState title={t('Esta tienda está cerrada')}>
+        <Link to="/pj/tiendas" className="text-indigo-400 hover:text-indigo-300">{t('Ver las tiendas abiertas')}</Link>
       </EmptyState>
     )
   }
@@ -56,11 +57,11 @@ function Counter({ shop, character }: { shop: Inventory; character: Inventory | 
       const result = await request.mutateAsync({ kind, itemId: item.id, quantity, offerUnitPriceCp })
       const what = `${quantity}× ${item.name}`
       if (result.status === 'APPROVED') {
-        show(true, kind === 'BUY' ? `¡Listo! Compraste ${what}.` : `¡Listo! Vendiste ${what}.`)
+        show(true, t(kind === 'BUY' ? '¡Listo! Compraste {what}.' : '¡Listo! Vendiste {what}.', { what }))
       } else if (offerUnitPriceCp !== undefined) {
-        show(true, `Oferta enviada al GM: ${what} a ${formatMoney(offerUnitPriceCp, item.priceDenomination)} c/u.`)
+        show(true, t('Oferta enviada al GM: {what} a {price} c/u.', { what, price: formatMoney(offerUnitPriceCp, item.priceDenomination) }))
       } else {
-        show(true, `Pedido enviado al GM: ${kind === 'BUY' ? 'comprar' : 'vender'} ${what}.`)
+        show(true, t(kind === 'BUY' ? 'Pedido enviado al GM: comprar {what}.' : 'Pedido enviado al GM: vender {what}.', { what }))
       }
     } catch (err) {
       show(false, errorMessage(err))
@@ -69,8 +70,8 @@ function Counter({ shop, character }: { shop: Inventory; character: Inventory | 
   }
 
   const buyBlocked = (item: Item): string | null => {
-    if (!item.unlimitedStock && item.quantity === 0) return 'Agotado'
-    if (item.priceCp !== null && item.priceCp > wallet) return 'No te alcanza'
+    if (!item.unlimitedStock && item.quantity === 0) return t('Agotado')
+    if (item.priceCp !== null && item.priceCp > wallet) return t('No te alcanza')
     return null
   }
 
@@ -79,15 +80,15 @@ function Counter({ shop, character }: { shop: Inventory; character: Inventory | 
   return (
     <div className="space-y-6">
       <Link to="/pj/tiendas" className="inline-flex items-center gap-1 text-indigo-400 hover:text-indigo-300">
-        <ArrowLeft className="w-4 h-4" /> Tiendas
+        <ArrowLeft className="w-4 h-4" /> {t('Tiendas')}
       </Link>
 
       <section className={`${card} p-4 sm:p-6`}>
         <h1 className="text-3xl font-bold text-gray-100">{shop.name}</h1>
         {shop.description && <p className="mt-2 text-gray-300 whitespace-pre-wrap">{shop.description}</p>}
         <p className="mt-3 text-gray-400">
-          Tu bolsa: <Money cp={wallet} />
-          {shop.requiresApproval && ' · el GM aprueba cada compra'}
+          {t('Tu bolsa:')} <Money cp={wallet} />
+          {shop.requiresApproval && ` · ${t('el GM aprueba cada compra')}`}
         </p>
       </section>
 
@@ -95,30 +96,30 @@ function Counter({ shop, character }: { shop: Inventory; character: Inventory | 
 
       {pending.length > 0 && (
         <section className={`${card} p-4 sm:p-6`}>
-          <h2 className="text-xl font-semibold text-gray-100 mb-4">Tus pedidos en esta tienda</h2>
+          <h2 className="text-xl font-semibold text-gray-100 mb-4">{t('Tus pedidos en esta tienda')}</h2>
           <TradeList trades={pending} mode="player" />
         </section>
       )}
 
       <section className={`${card} p-4 sm:p-6`}>
-        <h2 className="text-xl font-semibold text-gray-100 mb-4">Mostrador</h2>
+        <h2 className="text-xl font-semibold text-gray-100 mb-4">{t('Mostrador')}</h2>
         <ItemsList
           items={stock}
           isLoading={isLoading}
           showStock
           priceOf={(item) => item.priceCp}
           onItemClick={setDetail}
-          emptyText="La tienda no tiene nada a la venta"
+          emptyText={t('La tienda no tiene nada a la venta')}
           renderFooter={(item) => (
             <QuantityAction
               max={item.unlimitedStock ? undefined : item.quantity}
-              actionLabel={direct(item.priceCp !== null) ? 'Comprar' : 'Pedir'}
+              actionLabel={direct(item.priceCp !== null) ? t('Comprar') : t('Pedir')}
               blockedReason={buyBlocked(item)}
               busy={request.isPending}
               onConfirm={(q) => trade('BUY', item, q)}
               summary={(q) => (item.priceCp === null
-                ? 'el GM fija el precio'
-                : `total ${formatMoney(item.priceCp * q, item.priceDenomination)}`)}
+                ? t('el GM fija el precio')
+                : t('total {price}', { price: formatMoney(item.priceCp * q, item.priceDenomination) }))}
               offer={item.negotiable ? {
                 denomination: item.priceDenomination,
                 startCp: item.priceCp,
@@ -130,26 +131,26 @@ function Counter({ shop, character }: { shop: Inventory; character: Inventory | 
       </section>
 
       <section className={`${card} p-4 sm:p-6`}>
-        <h2 className="text-xl font-semibold text-gray-100 mb-1">Vender a esta tienda</h2>
+        <h2 className="text-xl font-semibold text-gray-100 mb-1">{t('Vender a esta tienda')}</h2>
         <p className="text-sm text-gray-400 mb-4">
-          Paga el {shop.buybackPct}% del valor de cada cosa. El GM aprueba cada venta.
+          {t('Paga el {pct}% del valor de cada cosa. El GM aprueba cada venta.', { pct: shop.buybackPct ?? 0 })}
         </p>
         <ItemsList
           items={sellable}
           priceOf={buybackOf}
           onItemClick={setDetail}
-          emptyText="No tienes nada para vender"
+          emptyText={t('No tienes nada para vender')}
           renderFooter={(item) => {
             const buyback = buybackOf(item)
             return (
               <QuantityAction
                 max={item.quantity}
-                actionLabel="Ofrecer a la tienda"
+                actionLabel={t('Ofrecer a la tienda')}
                 busy={request.isPending}
                 onConfirm={(q) => trade('SELL', item, q)}
                 summary={(q) => (buyback === null
-                  ? 'la tienda te hará una oferta'
-                  : `recibes ${formatMoney(buyback * q, item.priceDenomination)}`)}
+                  ? t('la tienda te hará una oferta')
+                  : t('recibes {price}', { price: formatMoney(buyback * q, item.priceDenomination) }))}
                 offer={{
                   denomination: item.valueRevealed ? item.priceDenomination : item.perceivedDenomination,
                   startCp: buyback ?? item.perceivedValueCp,

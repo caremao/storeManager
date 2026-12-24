@@ -3,6 +3,7 @@ import { Handshake, Minus, Plus } from 'lucide-react'
 import { moneyValue, moneyValueToCp, type Denomination } from '../../lib/coins'
 import { MoneyInput } from '../ui/MoneyInput'
 import { primaryButton, secondaryButton, smallButton } from '../ui/styles'
+import { t } from '../../i18n'
 
 interface OfferOption {
   /** Moneda con que arranca el campo de la oferta. */
@@ -44,7 +45,7 @@ export function QuantityAction({ max, actionLabel, blockedReason, busy, onConfir
   const sendOffer = () => {
     const cp = moneyValueToCp(price)
     if (cp === null || Number.isNaN(cp)) {
-      setOfferError('Indica tu precio (por ejemplo 7,5)')
+      setOfferError(t('Indica tu precio (por ejemplo 7,5)'))
       return
     }
     setOfferError(null)
@@ -54,12 +55,12 @@ export function QuantityAction({ max, actionLabel, blockedReason, busy, onConfir
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-2">
-        <button type="button" aria-label="Menos" className={step} disabled={quantity <= 1}
+        <button type="button" aria-label={t('Menos')} className={step} disabled={quantity <= 1}
           onClick={() => setQuantity((q) => clamp(q - 1))}>
           <Minus className="w-4 h-4" />
         </button>
         <span className="w-8 text-center font-semibold text-gray-100">{quantity}</span>
-        <button type="button" aria-label="Más" className={step} disabled={quantity >= limit}
+        <button type="button" aria-label={t('Más')} className={step} disabled={quantity >= limit}
           onClick={() => setQuantity((q) => clamp(q + 1))}>
           <Plus className="w-4 h-4" />
         </button>
@@ -81,13 +82,13 @@ export function QuantityAction({ max, actionLabel, blockedReason, busy, onConfir
               <MoneyInput id={offerId} value={price} onChange={setPrice} compact />
             </div>
             <button type="button" disabled={busy} onClick={sendOffer} className={`${primaryButton} ${smallButton}`}>
-              <Handshake className="w-4 h-4" /> Enviar oferta c/u
+              <Handshake className="w-4 h-4" /> {t('Enviar oferta c/u')}
             </button>
             {offerError && <p className="w-full text-xs text-red-300">{offerError}</p>}
           </div>
         ) : (
           <button type="button" onClick={() => setOffering(true)} className={`${secondaryButton} ${smallButton} w-full`}>
-            <Handshake className="w-4 h-4" /> Ofrecer otro precio
+            <Handshake className="w-4 h-4" /> {t('Ofrecer otro precio')}
           </button>
         )
       )}

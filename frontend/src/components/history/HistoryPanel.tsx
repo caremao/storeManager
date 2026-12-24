@@ -4,6 +4,7 @@ import { useHistory } from '../../api/hooks'
 import type { HistoryAction } from '../../api/types'
 import { card, secondaryButton, smallButton } from '../ui/styles'
 import { describe } from './describe'
+import { lang, t } from '../../i18n'
 
 const ICONS: Record<HistoryAction, typeof Plus> = {
   ITEM_ADDED: Plus,
@@ -16,7 +17,7 @@ const ICONS: Record<HistoryAction, typeof Plus> = {
 
 const PAGE = 15
 
-export function HistoryPanel({ inventoryId, title = 'Historial' }: { inventoryId?: string; title?: string }) {
+export function HistoryPanel({ inventoryId, title = t('Historial') }: { inventoryId?: string; title?: string }) {
   const [size, setSize] = useState(PAGE)
   const { data, isLoading } = useHistory(inventoryId, size)
 
@@ -27,9 +28,9 @@ export function HistoryPanel({ inventoryId, title = 'Historial' }: { inventoryId
         {title}
       </h2>
       {isLoading ? (
-        <p className="text-gray-400">Cargando…</p>
+        <p className="text-gray-400">{t('Cargando…')}</p>
       ) : !data || data.entries.length === 0 ? (
-        <p className="text-gray-400">Sin movimientos todavía.</p>
+        <p className="text-gray-400">{t('Sin movimientos todavía.')}</p>
       ) : (
         <ol className="space-y-3">
           {data.entries.map((entry) => {
@@ -41,7 +42,7 @@ export function HistoryPanel({ inventoryId, title = 'Historial' }: { inventoryId
                 <div className="min-w-0">
                   <p className="text-gray-200">{text}</p>
                   <p className="text-xs text-gray-500">
-                    {new Date(entry.createdAt).toLocaleString('es', { dateStyle: 'short', timeStyle: 'short' })}
+                    {new Date(entry.createdAt).toLocaleString(lang(), { dateStyle: 'short', timeStyle: 'short' })}
                     {detail ? ` · ${detail}` : ''}
                   </p>
                 </div>
@@ -52,7 +53,7 @@ export function HistoryPanel({ inventoryId, title = 'Historial' }: { inventoryId
       )}
       {data && data.total > data.entries.length && (
         <button type="button" onClick={() => setSize((s) => s + PAGE)} className={`${secondaryButton} ${smallButton} mt-4`}>
-          Ver más
+          {t('Ver más')}
         </button>
       )}
     </section>

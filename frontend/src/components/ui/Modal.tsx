@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { X } from 'lucide-react'
+import { t } from '../../i18n'
 
 interface ModalProps {
   title: string
@@ -21,7 +22,7 @@ export function Modal({ title, onClose, children, footer, header }: ModalProps) 
             <button
               type="button"
               onClick={onClose}
-              aria-label="Cerrar"
+              aria-label={t('Cerrar')}
               className="p-1 text-gray-400 hover:text-gray-200 rounded-lg hover:bg-gray-700"
             >
               <X className="w-6 h-6" />

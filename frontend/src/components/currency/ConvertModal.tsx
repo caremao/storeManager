@@ -6,6 +6,7 @@ import { COIN, COINS, previewConversion, type Denomination } from '../../lib/coi
 import { ErrorBox } from '../ui/Feedback'
 import { Modal } from '../ui/Modal'
 import { input, label, primaryButton, secondaryButton } from '../ui/styles'
+import { t, tx } from '../../i18n'
 
 interface ConvertModalProps {
   purse: Purse
@@ -28,7 +29,7 @@ export function ConvertModal({ purse, onSubmit, onClose }: ConvertModalProps) {
   const preview = valid ? previewConversion(qty, from, to) : null
 
   const submit = async () => {
-    if (!valid) return setError(from === to ? 'Elige dos monedas distintas' : 'Indica cuántas monedas convertir')
+    if (!valid) return setError(from === to ? t('Elige dos monedas distintas') : t('Indica cuántas monedas convertir'))
     setSaving(true)
     setError(null)
     try {
@@ -49,13 +50,13 @@ export function ConvertModal({ purse, onSubmit, onClose }: ConvertModalProps) {
 
   return (
     <Modal
-      title="Convertir monedas"
+      title={t('Convertir monedas')}
       onClose={onClose}
       footer={
         <>
-          <button type="button" onClick={onClose} className={secondaryButton}>Cancelar</button>
+          <button type="button" onClick={onClose} className={secondaryButton}>{t('Cancelar')}</button>
           <button type="button" onClick={submit} disabled={saving || !preview?.received} className={primaryButton}>
-            {saving ? 'Convirtiendo…' : 'Convertir'}
+            {saving ? t('Convirtiendo…') : t('Convertir')}
           </button>
         </>
       }
@@ -63,7 +64,7 @@ export function ConvertModal({ purse, onSubmit, onClose }: ConvertModalProps) {
       {error && <ErrorBox>{error}</ErrorBox>}
       <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
         <div>
-          <label htmlFor="convert-from" className={label}>De</label>
+          <label htmlFor="convert-from" className={label}>{t('De')}</label>
           {coinSelect('convert-from', from, setFrom)}
         </div>
         <ArrowRight className="mb-3 w-5 h-5 text-gray-400" />
@@ -73,16 +74,21 @@ export function ConvertModal({ purse, onSubmit, onClose }: ConvertModalProps) {
         </div>
       </div>
       <div>
-        <label htmlFor="convert-amount" className={label}>Cantidad de {COIN[from].name} (tienes {held})</label>
+        <label htmlFor="convert-amount" className={label}>{t('Cantidad de {coin} (tienes {held})', { coin: COIN[from].name, held })}</label>
         <input id="convert-amount" type="number" inputMode="numeric" min={1} max={held} value={amount}
           onChange={(e) => setAmount(e.target.value)} className={input} />
       </div>
       {preview && (
         <p className="text-gray-300">
           {preview.received > 0
-            ? <>Recibes <strong>{preview.received} {COIN[to].abbr}</strong> y usas {preview.used} {COIN[from].abbr}
-                {preview.used < qty && ` (te quedan ${qty - preview.used} ${COIN[from].abbr} sin convertir)`}.</>
-            : `No alcanza para 1 ${COIN[to].abbr}.`}
+            ? <>
+                {tx('Recibes {received} y usas {used}.', {
+                  received: <strong>{preview.received} {COIN[to].abbr}</strong>,
+                  used: `${preview.used} ${COIN[from].abbr}`,
+                })}
+                {preview.used < qty && ` ${t('Te quedan {left} sin convertir.', { left: `${qty - preview.used} ${COIN[from].abbr}` })}`}
+              </>
+            : t('No alcanza para 1 {coin}.', { coin: COIN[to].abbr })}
         </p>
       )}
     </Modal>

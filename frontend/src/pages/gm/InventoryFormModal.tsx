@@ -4,6 +4,7 @@ import type { CreateInventoryInput, Inventory, InventoryKind, UpdateInventoryInp
 import { ErrorBox } from '../../components/ui/Feedback'
 import { Modal } from '../../components/ui/Modal'
 import { input, label, primaryButton, secondaryButton } from '../../components/ui/styles'
+import { t } from '../../i18n'
 
 interface InventoryFormModalProps {
   kind: InventoryKind
@@ -30,7 +31,7 @@ export function InventoryFormModal({ kind, inventory, onSubmit, onClose }: Inven
 
   const submit = async (e?: React.FormEvent) => {
     e?.preventDefault()
-    if (!name.trim()) return setError('El nombre es obligatorio')
+    if (!name.trim()) return setError(t('El nombre es obligatorio'))
     const shop = isShop
       ? {
           visibleToPlayers: visible,
@@ -61,17 +62,15 @@ export function InventoryFormModal({ kind, inventory, onSubmit, onClose }: Inven
     }
   }
 
-  const noun = isShop ? 'tienda' : 'personaje'
-
   return (
     <Modal
-      title={inventory ? `Editar ${noun}` : isShop ? 'Nueva tienda' : 'Nuevo personaje'}
+      title={inventory ? isShop ? t('Editar tienda') : t('Editar personaje') : isShop ? t('Nueva tienda') : t('Nuevo personaje')}
       onClose={onClose}
       footer={
         <>
-          <button type="button" onClick={onClose} className={secondaryButton}>Cancelar</button>
+          <button type="button" onClick={onClose} className={secondaryButton}>{t('Cancelar')}</button>
           <button type="button" onClick={() => submit()} disabled={saving} className={primaryButton}>
-            {saving ? 'Guardando…' : inventory ? 'Guardar' : 'Crear'}
+            {saving ? t('Guardando…') : inventory ? t('Guardar') : t('Crear')}
           </button>
         </>
       }
@@ -79,23 +78,23 @@ export function InventoryFormModal({ kind, inventory, onSubmit, onClose }: Inven
       <form onSubmit={submit} className="space-y-4">
         {error && <ErrorBox>{error}</ErrorBox>}
         <div>
-          <label htmlFor="inv-name" className={label}>Nombre</label>
+          <label htmlFor="inv-name" className={label}>{t('Nombre')}</label>
           <input id="inv-name" value={name} onChange={(e) => setName(e.target.value)} className={input} />
         </div>
         {!isShop && (
           <div>
-            <label htmlFor="inv-player" className={label}>Jugador (opcional)</label>
+            <label htmlFor="inv-player" className={label}>{t('Jugador (opcional)')}</label>
             <input id="inv-player" value={playerName} onChange={(e) => setPlayerName(e.target.value)} className={input} />
           </div>
         )}
         <div>
-          <label htmlFor="inv-desc" className={label}>Descripción</label>
+          <label htmlFor="inv-desc" className={label}>{t('Descripción')}</label>
           <textarea id="inv-desc" rows={2} value={description} onChange={(e) => setDescription(e.target.value)}
             className={`${input} resize-y`} />
         </div>
         {!inventory && (
           <div>
-            <label htmlFor="inv-gold" className={label}>{isShop ? 'Caja inicial (po)' : 'Oro inicial (po)'}</label>
+            <label htmlFor="inv-gold" className={label}>{isShop ? t('Caja inicial (po)') : t('Oro inicial (po)')}</label>
             <input id="inv-gold" type="number" inputMode="numeric" min={0} value={gold}
               onChange={(e) => setGold(e.target.value)} className={input} />
           </div>
@@ -103,18 +102,18 @@ export function InventoryFormModal({ kind, inventory, onSubmit, onClose }: Inven
         {isShop && (
           <>
             <fieldset className="space-y-2">
-              <Toggle checked={visible} onChange={setVisible} text="Abierta: los jugadores la ven en el mostrador" />
-              <Toggle checked={approval} onChange={setApproval} text="Cada compra o venta la aprueba el GM" />
-              <Toggle checked={unlimitedFunds} onChange={setUnlimitedFunds} text="Fondos ilimitados (no lleva caja)" />
+              <Toggle checked={visible} onChange={setVisible} text={t('Abierta: los jugadores la ven en el mostrador')} />
+              <Toggle checked={approval} onChange={setApproval} text={t('Cada compra o venta la aprueba el GM')} />
+              <Toggle checked={unlimitedFunds} onChange={setUnlimitedFunds} text={t('Fondos ilimitados (no lleva caja)')} />
             </fieldset>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label htmlFor="inv-markup" className={label}>Vende al (% del valor)</label>
+                <label htmlFor="inv-markup" className={label}>{t('Vende al (% del valor)')}</label>
                 <input id="inv-markup" type="number" min={0} max={1000} value={markup}
                   onChange={(e) => setMarkup(e.target.value)} className={input} />
               </div>
               <div>
-                <label htmlFor="inv-buyback" className={label}>Compra al (% del valor)</label>
+                <label htmlFor="inv-buyback" className={label}>{t('Compra al (% del valor)')}</label>
                 <input id="inv-buyback" type="number" min={0} max={1000} value={buyback}
                   onChange={(e) => setBuyback(e.target.value)} className={input} />
               </div>

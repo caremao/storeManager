@@ -1,5 +1,8 @@
 // Monedas con las abreviaturas del manual en español: ppt (platino), po (oro), pp (plata), pc (cobre).
+// En inglés, las suyas: pp (platino), gp, sp (plata), cp. Ojo: «pp» no es la misma moneda en los dos.
 // Internamente todo es cobre: 10 pc = 1 pp, 10 pp = 1 po, 10 po = 1 ppt.
+
+import { lang, t } from '../i18n'
 
 export type Denomination = 'PLATINUM' | 'GOLD' | 'SILVER' | 'COPPER'
 
@@ -13,10 +16,10 @@ export interface CoinInfo {
 }
 
 export const COINS: CoinInfo[] = [
-  { key: 'PLATINUM', cp: 1000, abbr: 'ppt', name: 'platino', chip: 'bg-slate-700/60 text-slate-200' },
-  { key: 'GOLD', cp: 100, abbr: 'po', name: 'oro', chip: 'bg-yellow-900/40 text-yellow-300' },
-  { key: 'SILVER', cp: 10, abbr: 'pp', name: 'plata', chip: 'bg-gray-600/50 text-gray-200' },
-  { key: 'COPPER', cp: 1, abbr: 'pc', name: 'cobre', chip: 'bg-amber-900/40 text-amber-300' },
+  { key: 'PLATINUM', cp: 1000, get abbr() { return t('ppt') }, get name() { return t('platino') }, chip: 'bg-slate-700/60 text-slate-200' },
+  { key: 'GOLD', cp: 100, get abbr() { return t('po') }, get name() { return t('oro') }, chip: 'bg-yellow-900/40 text-yellow-300' },
+  { key: 'SILVER', cp: 10, get abbr() { return t('pp') }, get name() { return t('plata') }, chip: 'bg-gray-600/50 text-gray-200' },
+  { key: 'COPPER', cp: 1, get abbr() { return t('pc') }, get name() { return t('cobre') }, chip: 'bg-amber-900/40 text-amber-300' },
 ]
 
 export const COIN: Record<Denomination, CoinInfo> = Object.fromEntries(COINS.map((c) => [c.key, c])) as Record<
@@ -50,9 +53,9 @@ export function moneyParts(cp: number, denomination: Denomination | null | undef
 
 /** Versión en texto (historial, mensajes, opciones de un select): 1250 → "12 po 5 pp". */
 export function formatMoney(cp: number | null | undefined, denomination?: Denomination | null): string {
-  if (cp === null || cp === undefined) return 'sin precio'
+  if (cp === null || cp === undefined) return t('sin precio')
   return moneyParts(cp, denomination)
-    .map((p) => `${p.amount.toLocaleString('es')} ${p.coin.abbr}`)
+    .map((p) => `${p.amount.toLocaleString(lang())} ${p.coin.abbr}`)
     .join(' ')
 }
 
@@ -72,7 +75,7 @@ export function toCp(amount: number, denomination: Denomination): number {
 /** Cobre → monto en esa moneda, como texto para un campo ("2,5"). */
 export function fromCp(cp: number | null | undefined, denomination: Denomination): string {
   if (cp === null || cp === undefined) return ''
-  return String(cp / COIN[denomination].cp).replace('.', ',')
+  return String(cp / COIN[denomination].cp).replace('.', lang() === 'es' ? ',' : '.')
 }
 
 /** Lo que guarda un campo de precio: el texto tal cual se escribe, más la moneda elegida. */

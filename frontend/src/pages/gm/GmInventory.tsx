@@ -25,6 +25,7 @@ import { card, dangerButton, secondaryButton, smallButton, successButton } from 
 import { NotFound } from '../NotFound'
 import { DirectTradeModal } from './DirectTradeModal'
 import { InventoryFormModal } from './InventoryFormModal'
+import { t } from '../../i18n'
 
 /** Vista del GM de una tienda o un personaje. */
 export function GmInventory() {
@@ -49,8 +50,8 @@ function InventoryView({ inventory }: { inventory: Inventory }) {
   const isShop = inventory.kind === 'SHOP'
 
   const handleDelete = async () => {
-    const what = isShop ? 'la tienda' : 'el personaje'
-    if (!window.confirm(`¿Borrar ${what} ${inventory.name} con todo su inventario? El historial se conserva.`)) return
+    const what = isShop ? t('la tienda') : t('el personaje')
+    if (!window.confirm(t('¿Borrar {what} {name} con todo su inventario? El historial se conserva.', { what, name: inventory.name }))) return
     await remove.mutateAsync(inventory.id)
     navigate('/gm', { replace: true })
   }
@@ -58,23 +59,23 @@ function InventoryView({ inventory }: { inventory: Inventory }) {
   return (
     <div className="space-y-6">
       <Link to="/gm" className="inline-flex items-center gap-1 text-indigo-400 hover:text-indigo-300">
-        <ArrowLeft className="w-4 h-4" /> Panel
+        <ArrowLeft className="w-4 h-4" /> {t('Panel')}
       </Link>
 
       <section className={`${card} p-4 sm:p-6`}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-sm uppercase tracking-wider text-gray-400">{isShop ? 'Tienda' : 'Personaje'}</p>
+            <p className="text-sm uppercase tracking-wider text-gray-400">{isShop ? t('Tienda') : t('Personaje')}</p>
             <h1 className="text-3xl font-bold text-gray-100">{inventory.name}</h1>
-            {inventory.playerName && <p className="text-gray-400">Jugador: {inventory.playerName}</p>}
+            {inventory.playerName && <p className="text-gray-400">{t('Jugador: {name}', { name: inventory.playerName })}</p>}
             {inventory.description && <p className="mt-2 text-gray-300 whitespace-pre-wrap">{inventory.description}</p>}
           </div>
           <div className="flex gap-2">
             <button type="button" onClick={() => setEditing(true)} className={`${secondaryButton} ${smallButton}`}>
-              <Pencil className="w-4 h-4" /> Editar
+              <Pencil className="w-4 h-4" /> {t('Editar')}
             </button>
             <button type="button" onClick={handleDelete} className={`${dangerButton} ${smallButton}`}>
-              <Trash2 className="w-4 h-4" /> Borrar
+              <Trash2 className="w-4 h-4" /> {t('Borrar')}
             </button>
           </div>
         </div>
@@ -83,7 +84,7 @@ function InventoryView({ inventory }: { inventory: Inventory }) {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_auto]">
         <PurseWidget
-          title={isShop ? 'Caja' : 'Bolsa'}
+          title={isShop ? t('Caja') : t('Bolsa')}
           purse={inventory.purse}
           unlimited={isShop && !!inventory.unlimitedFunds}
           onAdd={() => setCoins('add')}
@@ -95,14 +96,14 @@ function InventoryView({ inventory }: { inventory: Inventory }) {
 
       <ItemsManager
         inventory={inventory}
-        title={isShop ? 'Stock' : 'Inventario'}
+        title={isShop ? t('Stock') : t('Inventario')}
         editable
         priceOf={isShop ? (item) => item.priceCp : undefined}
-        emptyText={isShop ? 'La tienda está vacía: agrega su stock' : 'Este personaje no lleva nada'}
+        emptyText={isShop ? t('La tienda está vacía: agrega su stock') : t('Este personaje no lleva nada')}
         headerExtra={<CsvImport inventoryId={inventory.id} />}
         detailActions={isShop ? (item, close) => (
           <button type="button" onClick={() => { close(); setSelling(item) }} className={`${successButton} w-full`}>
-            <HandCoins className="w-4 h-4" /> Vender a un personaje
+            <HandCoins className="w-4 h-4" /> {t('Vender a un personaje')}
           </button>
         ) : undefined}
       />
@@ -135,14 +136,14 @@ function ShopSwitches({ shop, onChange }: { shop: Inventory; onChange: (body: Up
     <div className="flex flex-wrap gap-2 mt-4">
       <button type="button" className={chip(!!shop.visibleToPlayers)}
         onClick={() => onChange({ visibleToPlayers: !shop.visibleToPlayers })}>
-        {shop.visibleToPlayers ? 'Abierta a los jugadores' : 'Cerrada'}
+        {shop.visibleToPlayers ? t('Abierta a los jugadores') : t('Cerrada')}
       </button>
       <button type="button" className={chip(!!shop.requiresApproval)}
         onClick={() => onChange({ requiresApproval: !shop.requiresApproval })}>
-        {shop.requiresApproval ? 'Con aprobación del GM' : 'Compra directa'}
+        {shop.requiresApproval ? t('Con aprobación del GM') : t('Compra directa')}
       </button>
       <span className="px-3 py-1.5 text-sm text-gray-400">
-        Vende al {shop.sellMarkupPct}% · compra al {shop.buybackPct}%
+        {t('Vende al {sell}% · compra al {buy}%', { sell: shop.sellMarkupPct ?? 0, buy: shop.buybackPct ?? 0 })}
       </span>
     </div>
   )
@@ -151,19 +152,19 @@ function ShopSwitches({ shop, onChange }: { shop: Inventory; onChange: (body: Up
 function CharacterQr({ character }: { character: Inventory }) {
   const regenerate = useRegenerateToken()
   const handleRegenerate = () => {
-    if (window.confirm('El QR actual dejará de funcionar y el teléfono que lo usa tendrá que escanear el nuevo. ¿Seguir?')) {
+    if (window.confirm(t('El QR actual dejará de funcionar y el teléfono que lo usa tendrá que escanear el nuevo. ¿Seguir?'))) {
       regenerate.mutate(character.id)
     }
   }
   if (!character.joinUrl) return null
   return (
     <div className={`${card} p-4 flex flex-col items-center gap-3`}>
-      <QrImage value={character.joinUrl} size={180} alt={`QR de ${character.name}`} />
+      <QrImage value={character.joinUrl} size={180} alt={t('QR de {name}', { name: character.name })} />
       <div className="grid grid-cols-2 gap-2">
         <CopyUrlButton url={character.joinUrl} />
         <button type="button" onClick={handleRegenerate} disabled={regenerate.isPending}
           className={`${secondaryButton} ${smallButton}`}>
-          <RefreshCw className="w-4 h-4" /> Nuevo QR
+          <RefreshCw className="w-4 h-4" /> {t('Nuevo QR')}
         </button>
       </div>
     </div>
@@ -174,22 +175,22 @@ function CharacterQr({ character }: { character: Inventory }) {
 function StorefrontQr({ shop }: { shop: Inventory }) {
   const regenerate = useRegenerateStorefront()
   const handleRegenerate = () => {
-    if (window.confirm('El QR actual de la vitrina dejará de funcionar. ¿Seguir?')) regenerate.mutate(shop.id)
+    if (window.confirm(t('El QR actual de la vitrina dejará de funcionar. ¿Seguir?'))) regenerate.mutate(shop.id)
   }
   if (!shop.storefrontUrl) return null
   return (
     <div className={`${card} p-4 flex flex-col items-center gap-3`}>
-      <p className="text-sm text-gray-400">Vitrina</p>
-      <QrImage value={shop.storefrontUrl} size={180} alt={`QR de la vitrina de ${shop.name}`} />
-      {!shop.visibleToPlayers && <p className="text-xs text-yellow-300 max-w-[180px] text-center">Cerrada: el QR no muestra nada</p>}
+      <p className="text-sm text-gray-400">{t('Vitrina')}</p>
+      <QrImage value={shop.storefrontUrl} size={180} alt={t('QR de la vitrina de {name}', { name: shop.name })} />
+      {!shop.visibleToPlayers && <p className="text-xs text-yellow-300 max-w-[180px] text-center">{t('Cerrada: el QR no muestra nada')}</p>}
       <div className="grid grid-cols-2 gap-2">
         <a href={shop.storefrontUrl} target="_blank" rel="noreferrer" className={`${secondaryButton} ${smallButton}`}>
-          <ExternalLink className="w-4 h-4" /> Abrir
+          <ExternalLink className="w-4 h-4" /> {t('Abrir')}
         </a>
         <CopyUrlButton url={shop.storefrontUrl} />
         <button type="button" onClick={handleRegenerate} disabled={regenerate.isPending}
           className={`${secondaryButton} ${smallButton} col-span-2`}>
-          <RefreshCw className="w-4 h-4" /> Nuevo QR
+          <RefreshCw className="w-4 h-4" /> {t('Nuevo QR')}
         </button>
       </div>
     </div>

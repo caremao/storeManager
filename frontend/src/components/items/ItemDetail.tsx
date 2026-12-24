@@ -6,6 +6,7 @@ import { dangerButton, dangerSolidButton, primaryButton, secondaryButton } from 
 import { ItemIcon } from './ItemCard'
 import { PROPERTY_LABELS, RARITY_COLORS, RARITY_LABELS, TYPE_LABELS, formatProperty } from './utils'
 import { characterValues } from './value'
+import { t } from '../../i18n'
 
 interface ItemDetailProps {
   item: Item
@@ -32,8 +33,8 @@ function ValueRows({ item, role }: { item: Item; role: 'gm' | 'player' }) {
   if (item.priceCp !== null) {
     return (
       <>
-        <Row label="Precio en tienda"><Money cp={item.priceCp} denomination={item.priceDenomination} /></Row>
-        {role === 'gm' && <Row label="Valor base"><Money cp={item.valueCp} denomination={item.priceDenomination} /></Row>}
+        <Row label={t('Precio en tienda')}><Money cp={item.priceCp} denomination={item.priceDenomination} /></Row>
+        {role === 'gm' && <Row label={t('Valor base')}><Money cp={item.valueCp} denomination={item.priceDenomination} /></Row>}
       </>
     )
   }
@@ -41,7 +42,7 @@ function ValueRows({ item, role }: { item: Item; role: 'gm' | 'player' }) {
 }
 
 /** Panel lateral con el detalle del item (adaptado del proyecto original). */
-export function ItemDetail({ item, onClose, onEdit, onDelete, actions, notesLabel = 'Notas', role }: ItemDetailProps) {
+export function ItemDetail({ item, onClose, onEdit, onDelete, actions, notesLabel = t('Notas'), role }: ItemDetailProps) {
   const [confirming, setConfirming] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const rarity = RARITY_COLORS[item.rarity]
@@ -74,7 +75,7 @@ export function ItemDetail({ item, onClose, onEdit, onDelete, actions, notesLabe
                   {RARITY_LABELS[item.rarity]}
                 </span>
                 <span className="px-2 py-0.5 text-xs font-medium bg-indigo-900/40 text-indigo-300 rounded">
-                  {item.unlimitedStock ? 'stock ilimitado' : `×${item.quantity}`}
+                  {item.unlimitedStock ? t('stock ilimitado') : `×${item.quantity}`}
                 </span>
               </div>
             </div>
@@ -82,7 +83,7 @@ export function ItemDetail({ item, onClose, onEdit, onDelete, actions, notesLabe
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar"
+            aria-label={t('Cerrar')}
             className="p-1 text-gray-400 hover:text-gray-200 rounded-lg hover:bg-gray-700/50"
           >
             <X className="w-6 h-6" />
@@ -92,25 +93,25 @@ export function ItemDetail({ item, onClose, onEdit, onDelete, actions, notesLabe
         <div className="flex-1 overflow-y-auto p-4 space-y-6">
           <dl className="grid grid-cols-2 gap-3">
             <div>
-              <dt className="text-sm text-gray-400">Tipo</dt>
+              <dt className="text-sm text-gray-400">{t('Tipo')}</dt>
               <dd className="font-medium text-gray-100">{TYPE_LABELS[item.type]}</dd>
             </div>
             {item.category && (
               <div>
-                <dt className="text-sm text-gray-400">Categoría</dt>
+                <dt className="text-sm text-gray-400">{t('Categoría')}</dt>
                 <dd className="font-medium text-gray-100">{item.category}</dd>
               </div>
             )}
             {item.weight !== null && (
               <div>
-                <dt className="text-sm text-gray-400">Peso</dt>
+                <dt className="text-sm text-gray-400">{t('Peso')}</dt>
                 <dd className="font-medium text-gray-100">{item.weight} lb</dd>
               </div>
             )}
             <ValueRows item={item} role={role} />
           </dl>
           {item.negotiable && (
-            <p className="text-sm text-indigo-300">Negociable: se puede ofrecer otro precio.</p>
+            <p className="text-sm text-indigo-300">{t('Negociable: se puede ofrecer otro precio.')}</p>
           )}
 
           {properties.length > 0 && (
@@ -142,13 +143,13 @@ export function ItemDetail({ item, onClose, onEdit, onDelete, actions, notesLabe
             {onEdit && (
               <button type="button" onClick={onEdit} className={`${primaryButton} flex-1`}>
                 <Pencil className="w-4 h-4" />
-                Editar
+                {t('Editar')}
               </button>
             )}
             {onDelete && (
               <button type="button" onClick={() => setConfirming(true)} className={dangerButton}>
                 <Trash2 className="w-4 h-4" />
-                Quitar
+                {t('Quitar')}
               </button>
             )}
           </div>
@@ -163,12 +164,12 @@ export function ItemDetail({ item, onClose, onEdit, onDelete, actions, notesLabe
               <div className="w-10 h-10 rounded-full bg-red-900/30 flex items-center justify-center">
                 <AlertTriangle className="w-5 h-5 text-red-400" />
               </div>
-              <h3 className="text-lg font-semibold text-gray-100">¿Quitar {item.name}?</h3>
+              <h3 className="text-lg font-semibold text-gray-100">{t('¿Quitar {name}?', { name: item.name })}</h3>
             </div>
-            <p className="text-gray-300 mb-6">Queda registrado en el historial, pero el item desaparece del inventario.</p>
+            <p className="text-gray-300 mb-6">{t('Queda registrado en el historial, pero el item desaparece del inventario.')}</p>
             <div className="flex gap-3">
               <button type="button" onClick={() => setConfirming(false)} className={`${secondaryButton} flex-1`}>
-                Cancelar
+                {t('Cancelar')}
               </button>
               <button
                 type="button"
@@ -176,7 +177,7 @@ export function ItemDetail({ item, onClose, onEdit, onDelete, actions, notesLabe
                 disabled={deleting}
                 className={`${dangerSolidButton} flex-1`}
               >
-                {deleting ? 'Quitando…' : 'Quitar'}
+                {deleting ? t('Quitando…') : t('Quitar')}
               </button>
             </div>
           </div>

@@ -32,6 +32,9 @@ management:
     web:
       exposure:
         include: health
+      # /actuator no lista los endpoints: el sitio es público.
+      discovery:
+        enabled: false
 
 springdoc:
   api-docs:

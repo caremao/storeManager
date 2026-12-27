@@ -56,7 +56,8 @@ public class WebConfig implements WebMvcConfigurer {
                         if (requested.exists() && requested.isReadable()) {
                             return requested;
                         }
-                        if (resourcePath.startsWith("api/") || resourcePath.startsWith("actuator/")) {
+                        if (resourcePath.startsWith("api/") || resourcePath.equals("actuator")
+                                || resourcePath.startsWith("actuator/")) {
                             return null;
                         }
                         Resource index = location.createRelative("index.html");

@@ -142,6 +142,14 @@ set_version() {
     fi
 }
 
+# data/ puede ser de un usuario que solo existe para la tienda (README, «Usuario propio»): se lee y se
+# repone con el dueño de la carpeta, en un contenedor sin red que solo ve data/.
+as_data_owner() {
+    docker run --rm -i --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+        --user "$(stat -c '%u:%g' "$STACK_DIR/data")" -v "$STACK_DIR/data:/data" \
+        --entrypoint "$1" "$IMAGE:$TAG" "${@:2}"
+}
+
 running_image() { docker inspect -f '{{.Config.Image}}' "$CONTAINER" 2>/dev/null || true; }
 
 health() {
@@ -357,8 +365,10 @@ rollback() {
         # La versión nueva pudo migrar la base: se repone el respaldo y se guarda la de la falla.
         failed="$BACKUP_DIR/data-fallida-$TS-$TAG"
         mkdir -p "$failed"
-        find "$STACK_DIR/data" -mindepth 1 -maxdepth 1 -exec mv -t "$failed" -- {} +
-        if ! tar -xzf "$DATA_BACKUP" -C "$STACK_DIR"; then
+        if ! as_data_owner tar -cf - -C /data . </dev/null | tar -xf - -C "$failed"; then
+            die "No pude guardar la base con que falló $TAG; no toco data/ ni levanto nada (respaldo: $DATA_BACKUP)"
+        fi
+        if ! as_data_owner find /data -mindepth 1 -delete </dev/null || ! as_data_owner tar -xzf - -C / <"$DATA_BACKUP"; then
             die "No pude reponer data/ desde $DATA_BACKUP; no levanto nada (la base de la falla está en $failed)"
         fi
     fi
@@ -387,7 +397,8 @@ switch_version() {
     trap rollback ERR
     compose stop "$SERVICE"
     # Con el contenedor parado, el archivo de H2 está cerrado y el respaldo es consistente.
-    tar -czf "$DATA_BACKUP" -C "$STACK_DIR" data
+    as_data_owner tar -czf - -C / data </dev/null >"$DATA_BACKUP"
+    tar -tzf "$DATA_BACKUP" >/dev/null
     ok "Respaldo: $DATA_BACKUP"
 
     if [ -n "$new_compose" ]; then

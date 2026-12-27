@@ -227,8 +227,18 @@ mismo al desplegar lo último de `main`, para que una rama o un commit viejo no 
 volver a `main`, `deploy.sh` sin argumentos.
 
 Para volver atrás, `deploy.sh <sha>` usa la imagen vieja si todavía existe, pero no repone los datos:
-para eso, parar el contenedor y extraer el respaldo en el stack (`tar -xzf backups/data-….tar.gz`)
-antes de correrlo.
+para eso, parar el contenedor y extraer el respaldo antes de correrlo, con el dueño de `data/`:
+
+```bash
+cd /opt/stacks/storemanager && docker run --rm -i --network none --user "$(stat -c %u:%g data)" -v "$PWD/data:/data" --entrypoint tar storemanager:<sha> -xzf - -C / < backups/data-….tar.gz
+```
+
+#### Usuario propio
+
+En THREE la tienda corre como `10080:10080`, un usuario que no existe en el sistema, en vez de `1000`,
+que es `perse-phone` (con sudo y Docker). Así, salir del contenedor no da esa cuenta. El usuario se
+fija en `compose.override.yaml`, que `deploy.sh` no toca, y `data/` es suyo (`chown -R 10080:10080`,
+con sudo). `deploy.sh` respalda y repone `data/` con el dueño que tenga la carpeta.
 
 ### Exponer a internet (Tailscale Funnel)
 

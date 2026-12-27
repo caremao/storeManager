@@ -22,6 +22,14 @@ class AccessIT extends IntegrationTest {
     }
 
     @Test
+    void actuatorOnlyShowsHealth() {
+        ApiClient anonymous = browser();
+        assertThat(anonymous.get("/actuator/health").status()).as("lo usan Docker y deploy.sh").isEqualTo(200);
+        assertThat(anonymous.get("/actuator").status()).as("sin índice de endpoints").isEqualTo(404);
+        assertThat(anonymous.get("/actuator/env").status()).isEqualTo(404);
+    }
+
+    @Test
     void withoutAnAdminKeyThePortalDoesNotExist() {
         ApiClient anonymous = browser();
         assertThat(anonymous.get("/api/admin/session").status()).isEqualTo(404);
